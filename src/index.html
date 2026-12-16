@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karaoke Maker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E %3Cdefs%3E %3CradialGradient id=%22kml-bg%22 cx=%22.5%22 cy=%22.42%22 r=%22.75%22%3E%3Cstop offset=%220%22 stop-color=%22%232b0d52%22/%3E%3Cstop offset=%22.6%22 stop-color=%22%2312062a%22/%3E%3Cstop offset=%221%22 stop-color=%22%2307020f%22/%3E%3C/radialGradient%3E %3ClinearGradient id=%22kml-pk%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ff5fd2%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%23ff3d8b%22/%3E%3Cstop offset=%221%22 stop-color=%22%23b44dff%22/%3E%3C/linearGradient%3E %3ClinearGradient id=%22kml-wv%22 x1=%220%22 x2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%233de0ff%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23b44dff%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ff3d8b%22/%3E%3C/linearGradient%3E %3ClinearGradient id=%22kml-wv2%22 x1=%220%22 x2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ff3d8b%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%237a5cff%22/%3E%3Cstop offset=%221%22 stop-color=%22%233de0ff%22/%3E%3C/linearGradient%3E %3Cfilter id=%22kml-glow%22 x=%22-30%25%22 y=%22-30%25%22 width=%22160%25%22 height=%22160%25%22%3E%3CfeGaussianBlur stdDeviation=%222.2%22 result=%22b%22/%3E%3CfeMerge%3E%3CfeMergeNode in=%22b%22/%3E%3CfeMergeNode in=%22b%22/%3E%3CfeMergeNode in=%22SourceGraphic%22/%3E%3C/feMerge%3E%3C/filter%3E %3C/defs%3E %3Crect width=%2264%22 height=%2264%22 rx=%2215%22 fill=%22url%28%23kml-bg%29%22/%3E %3Cg filter=%22url%28%23kml-glow%29%22 fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E %3Cpath d=%22M1 35C12 21 21 21 32 34S52 47 63 33%22 stroke=%22url%28%23kml-wv%29%22 stroke-width=%222.6%22/%3E %3Cpath d=%22M1 30C12 44 21 44 32 31S52 18 63 32%22 stroke=%22url%28%23kml-wv2%29%22 stroke-width=%221.5%22 opacity=%22.45%22/%3E %3Crect x=%2223%22 y=%229%22 width=%2218%22 height=%2227%22 rx=%229%22 stroke=%22url%28%23kml-pk%29%22 stroke-width=%222.6%22 fill=%22%2312062a%22 fill-opacity=%22.85%22/%3E %3Cpath d=%22M26.5 19.5c2-1.6 3.6 1.6 5.5 0s3.6-1.6 5.5 0M26.5 25.5c2-1.6 3.6 1.6 5.5 0s3.6-1.6 5.5 0%22 stroke=%22%23ffd1ef%22 stroke-width=%221.7%22/%3E %3Cpath d=%22M17.5 29c0 9 6.5 14.5 14.5 14.5S46.5 38 46.5 29%22 stroke=%22%233de0ff%22 stroke-width=%222.6%22/%3E %3Cpath d=%22M32 43.5v8.5M25.5 53.5c4-1.6 9-1.6 13 0%22 stroke=%22%233de0ff%22 stroke-width=%222.6%22/%3E %3C/g%3E  %3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Rubik:wght@400;500;700;800&family=Montserrat:wght@800&family=Unbounded:wght@700&family=Oswald:wght@700&family=Russo+One&family=Rubik+Mono+One&family=Comfortaa:wght@700&family=Lobster&family=Pacifico&family=Caveat:wght@700&family=Marck+Script&family=Amatic+SC:wght@700&family=Playfair+Display:wght@800&family=Yeseva+One&family=Press+Start+2P&family=Ruslan+Display&family=Neucha&family=Bebas+Neue&family=Bungee&family=Permanent+Marker&family=Monoton&family=Righteous&family=Fredoka:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* VOICE: playful, nightlife, but a tool that works mid-use
+   IDEA: a karaoke bar's screen and its little control desk
+   PICTURE: the 16:9 stage itself, lyrics filling pink as you sing
+   COLOUR and TYPE: plum night, hot pink fill, cyan support; Baloo 2 + Rubik
+   LAYOUT: stage on top, numbered steps under it, look picker, timing list */
+:root{color-scheme:light dark;--bg:light-dark(#f7f2ff,#120a22);--ink:light-dark(#1b1033,#f1ebfc);--card:light-dark(#ffffff,#1e1336);--line:light-dark(#e2d8f3,#33244f);--mute:light-dark(#6a5d85,#a99cc4);--pink:#ff3d8b;--cyan:light-dark(#0090b0,#3de0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}.band+.band{padding-top:0}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font:800 clamp(32px,5vw,46px)/1.05 "Baloo 2",system-ui;margin:0 0 4px;text-wrap:balance}
+h2{font:800 22px/1.2 "Baloo 2",system-ui;margin:0 0 10px;display:flex;gap:10px;align-items:center}
+h2 b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--pink);color:#fff;font-size:17px}
+h3{font:600 15px Rubik,system-ui,sans-serif;margin:16px 0 8px;color:var(--mute)}
+.sub{color:var(--mute);margin:0 0 18px;max-width:68ch}
+.stagebox{border-radius:18px;overflow:hidden;background:#0c0618;box-shadow:0 18px 50px -20px #3a0f5a}
+canvas#stage{display:block;width:100%;height:auto;aspect-ratio:16/9}
+#ytFrame{margin-top:12px;max-width:420px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}#ytFrame:has(#ytPlayer[hidden]){display:none}#ytFrame iframe,#ytPlayer{width:100%;height:100%;display:block;border:0}
+.transport{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.time{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+input[type=range]{flex:1 1 160px;accent-color:var(--pink);height:44px}
+button,.btn{font:500 16px Rubik,system-ui;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;position:relative}
+button:hover,.btn:hover{border-color:var(--pink)}
+button:focus-visible,.btn:focus-within,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+button.go{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:700}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn input{position:absolute;opacity:0;width:1px;height:1px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card p{margin:0 0 12px;color:var(--mute);font-size:15px}
+textarea{width:100%;min-height:210px;font:16px/1.5 Rubik,system-ui;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+input[type=text],select{width:100%;font:16px Rubik,system-ui,sans-serif;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.file{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+label.c{display:flex;align-items:center;gap:8px;font-size:15px}
+input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;cursor:pointer}
+kbd{font:600 13px Rubik,system-ui,sans-serif;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 7px;background:var(--bg)}
+.tap{width:100%;min-height:96px;font:800 26px "Baloo 2",system-ui;justify-content:center;background:var(--pink);color:#fff;border:0;border-radius:16px;margin-top:6px}
+.tapnext{font-size:15px;color:var(--mute);margin:10px 0 0;overflow-wrap:anywhere}
+.msg{min-height:24px;font-size:15px;color:var(--cyan);margin-top:8px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;justify-content:center;padding:0 6px;font-size:14px;white-space:normal;line-height:1.15}
+.seg button[aria-pressed=true]{background:var(--pink);color:#fff;font-weight:700}
+.hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
+.quick{display:grid;gap:14px;padding:20px}
+#quickMsg:empty,#quickResults:empty,#lookupNote:empty,#lyrResults:empty,#lyrNote:empty{display:none}
+.qstep{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.qn{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--pink);color:#fff;font:800 16px "Baloo 2",system-ui}
+.volume{display:flex;align-items:center;gap:4px;flex:0 1 170px}.volume button{min-height:44px;padding:0 8px;border:0;background:none;font-size:20px}.volume input{flex:1 1 90px}
+.songpick{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#songBox.has #audioName{color:var(--ink);font-weight:600}
+#songBox.has #audioName::before{content:'♪ ';color:var(--pink)}
+.qh{font:800 19px/1.2 "Baloo 2",system-ui;margin:3px 0 8px}
+.seg.mode{margin:0!important;max-width:none!important}
+button.big{min-height:56px;font-size:19px;justify-content:center;width:100%}
+details.adv>summary{cursor:pointer;font:800 22px "Baloo 2",system-ui;padding:14px 18px;border:1px solid var(--line);border-radius:16px;background:var(--card);list-style-position:inside}
+details.adv[open]>summary{border-color:var(--pink)}
+@media(max-width:980px){.hero{grid-template-columns:minmax(0,1fr)}}
+.seg button[data-v=quiz]{grid-column:1/-1}
+.seg.mode{grid-template-columns:repeat(2,minmax(0,1fr));max-width:620px;margin:0 0 16px}
+.seg.mode button{min-height:60px;flex-direction:column;gap:0;font-size:17px}
+.seg.mode small{font-size:13px;font-weight:400;opacity:.85}
+.li .tx mark{background:color-mix(in srgb,var(--cyan) 22%,transparent);color:inherit;border-radius:4px;padding:0 3px;border-bottom:2px dashed var(--cyan)}
+.li .nud button.who{min-width:44px;font-weight:700}
+.li .nud button[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:#06121a;font-weight:700}
+.quiz{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.off{}
+.onl{display:none}
+html.km-online .onl{display:inline}html.km-online div.onl{display:block}.onlb{display:none!important}html.km-online .onlb{display:grid!important}html.km-online .off{display:none}
+.warnbar{background:#ffe45c;color:#1b1033;font-weight:600;padding:12px max(4vw,16px);text-align:center}
+.quiz code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 5px;font-size:14px}
+.list{margin-top:16px;border-top:1px solid var(--line)}
+.li{display:grid;grid-template-columns:34px 92px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line)}
+.li.on{background:color-mix(in srgb,var(--pink) 14%,transparent);border-radius:8px}
+.li .n{color:var(--mute);font-size:14px;text-align:right}
+.li .t.lock{border:2px solid var(--cyan)}
+.li .t{font-variant-numeric:tabular-nums;min-height:36px;padding:0 8px;font-size:15px;justify-content:center}
+.li .tx{overflow-wrap:anywhere}
+.li .nud{display:flex;gap:4px}.li .nud button{min-height:36px;padding:0 10px;font-size:14px}
+.empty{color:var(--mute);padding:14px 4px}
+.out video{width:100%;border-radius:12px;margin-top:10px;background:#000}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:0;background:var(--pink);transition:width .2s}
+.small{font-size:13px;color:var(--mute)}
+.look{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;max-height:360px;overflow:auto;padding:3px}
+.fontb{min-height:56px;justify-content:center;font-size:21px;padding:4px 8px;overflow:hidden;text-overflow:ellipsis}
+.fontb small{position:absolute;right:6px;bottom:2px;font:500 10px Rubik,system-ui,sans-serif;color:var(--mute)}
+.bgb{flex-direction:column;align-items:stretch;padding:5px;gap:4px;min-height:0;font-size:13px}
+.bgb i{display:block;height:58px;border-radius:8px}
+.grid button[aria-pressed=true]{border:2px solid var(--pink);box-shadow:0 0 0 2px color-mix(in srgb,var(--pink) 30%,transparent)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin-top:14px}
+.opts label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+@media(max-width:900px){.steps,.two,.look{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.li{grid-template-columns:26px 78px minmax(0,1fr)}.li .nud{grid-column:2/4}.opts{grid-template-columns:minmax(0,1fr)}}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px max(3vw,16px) 0;max-width:1400px;margin:0 auto}
+.top h1{font-size:clamp(26px,3vw,34px);margin:0;flex:1 1 auto}
+.net{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 10px 4px 8px;border-radius:999px;background:color-mix(in srgb,var(--ink,#fff) 8%,transparent);white-space:nowrap;margin-left:auto}
+.net i{width:9px;height:9px;border-radius:50%;background:#2fe39a;box-shadow:0 0 8px #2fe39a}
+.net.off i{background:#ff5d5d;box-shadow:0 0 8px #ff5d5d}.net.off b{opacity:.85}
+.top h1{display:flex;align-items:center;gap:.35em}.logo{width:1.25em;height:1.25em;flex:none;filter:drop-shadow(0 4px 10px #ff3d8b40)}
+.app{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr);gap:20px;align-items:start;padding:14px max(3vw,16px) 16px;max-width:1400px;margin:0 auto}
+.stagecol{position:sticky;top:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;position:sticky;top:14px;max-height:calc(100vh - 28px);display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--line);flex:none}
+.tabs button{border:0;border-radius:0;justify-content:center;background:none;font-size:15px;padding:0 4px;min-height:48px;border-bottom:3px solid transparent;color:var(--mute)}
+.tabs button[aria-selected=true]{color:var(--ink);font-weight:700;border-bottom-color:var(--pink)}
+.tabp{padding:16px 18px 20px;overflow:auto;display:block}
+.tabp>*{margin:0}.tabp>*+*{margin-top:10px}
+.lab{display:block;font-weight:600;font-size:15px}label.lab{display:grid;gap:6px}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px}
+details.more{border-top:1px solid var(--line);padding-top:8px}
+details.more>summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center;gap:8px;list-style:none}details.more>summary::-webkit-details-marker{display:none}details.more>summary::before{content:'▸';color:var(--pink);transition:transform .15s}details.more[open]>summary::before{transform:rotate(90deg)}
+details.more[open]>summary{margin-bottom:6px}
+details.more>*+*{margin-top:8px}
+.steps2 ol{padding-left:20px;margin:8px 0}.steps2 li{margin-bottom:6px}
+.seg.two2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.credits{text-align:center;padding:0 16px 20px}
+.ytv{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.ytv img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#000}
+.ytv.on{background:color-mix(in srgb,var(--pink) 12%,transparent);border-radius:8px}
+#ytResults:empty,#lyrNote:empty,#ytKeyNote:empty{display:none}
+@media(max-width:980px){.app{grid-template-columns:minmax(0,1fr)}.stagecol,.panel{position:static;max-height:none}.tabs{position:sticky;top:0;background:var(--card);z-index:2;border-radius:16px 16px 0 0}.panel{overflow:visible}}
+.tabp .grid{max-height:270px}
+.ac{position:relative;margin:6px 0 16px}
+#title{scroll-margin-top:72px}
+#modeSeg{margin-bottom:14px}
+#sugg{position:absolute;left:0;right:0;top:100%;z-index:20;margin:4px 0 0;padding:4px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px -12px #0006;max-height:min(340px,50vh);overflow:auto}
+#sugg li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;min-height:44px}
+#sugg li[aria-selected=true],#sugg li:hover{background:color-mix(in srgb,var(--pink) 14%,transparent)}
+#sugg li .s{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#sugg li .s b{font-weight:600}
+#sugg li .m{flex:none;font-size:13px;color:var(--mute)}
+#sugg li.note{cursor:default;color:var(--mute);font-size:14px}#sugg li.note:hover{background:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"> <defs> <radialGradient id="kml-bg" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#2b0d52"/><stop offset=".6" stop-color="#12062a"/><stop offset="1" stop-color="#07020f"/></radialGradient> <linearGradient id="kml-pk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5fd2"/><stop offset=".55" stop-color="#ff3d8b"/><stop offset="1" stop-color="#b44dff"/></linearGradient> <linearGradient id="kml-wv" x1="0" x2="1"><stop offset="0" stop-color="#3de0ff"/><stop offset=".5" stop-color="#b44dff"/><stop offset="1" stop-color="#ff3d8b"/></linearGradient> <linearGradient id="kml-wv2" x1="0" x2="1"><stop offset="0" stop-color="#ff3d8b"/><stop offset=".5" stop-color="#7a5cff"/><stop offset="1" stop-color="#3de0ff"/></linearGradient> <filter id="kml-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter> </defs> <rect width="64" height="64" rx="15" fill="url(#kml-bg)"/> <g filter="url(#kml-glow)" fill="none" stroke-linecap="round" stroke-linejoin="round"> <path d="M1 35C12 21 21 21 32 34S52 47 63 33" stroke="url(#kml-wv)" stroke-width="2.6"/> <path d="M1 30C12 44 21 44 32 31S52 18 63 32" stroke="url(#kml-wv2)" stroke-width="1.5" opacity=".45"/> <rect x="23" y="9" width="18" height="27" rx="9" stroke="url(#kml-pk)" stroke-width="2.6" fill="#12062a" fill-opacity=".85"/> <path d="M26.5 19.5c2-1.6 3.6 1.6 5.5 0s3.6-1.6 5.5 0M26.5 25.5c2-1.6 3.6 1.6 5.5 0s3.6-1.6 5.5 0" stroke="#ffd1ef" stroke-width="1.7"/> <path d="M17.5 29c0 9 6.5 14.5 14.5 14.5S46.5 38 46.5 29" stroke="#3de0ff" stroke-width="2.6"/> <path d="M32 43.5v8.5M25.5 53.5c4-1.6 9-1.6 13 0" stroke="#3de0ff" stroke-width="2.6"/> </g>  </svg>Karaoke maker</h1>
+  <button id="installBtn" hidden class="go">Install as app</button>
+  <span id="net" class="net" role="status" title="Connection"><i></i><b>Online</b></span>
+  <span class="small" id="deskNote" hidden>Installed app: looks songs up online through your computer.</span>
+</header>
+<main class="app">
+  <div class="stagecol">
+    <div class="stagebox"><canvas id="stage" width="1280" height="720"></canvas></div>
+    <div id="ytBox" hidden>
+      <div id="ytFrame"><div id="ytPlayer"></div></div>
+      <div id="ytManual" hidden class="card" style="margin-top:12px">
+        <p style="margin:0 0 10px">YouTube won't play inside this copy of the page, so: open <a id="ytOpen" target="_blank" rel="noopener" href="#">the video on YouTube</a> (<span class="small" id="ytLinkText"></span>), start it there, and press <b>Start</b> here at the same moment. If the lyrics run early or late, nudge them.</p>
+        <div class="row" style="margin-top:0"><button id="ytStart" class="go">Start</button><button id="ytNudgeM">Lyrics later −0.25 s</button><button id="ytNudgeP">Lyrics earlier +0.25 s</button></div>
+      </div>
+    </div>
+    <div class="transport">
+      <button id="play" class="go" aria-label="Play">▶ Play</button>
+      <span class="time" id="clock">0:00 / 0:00</span>
+      <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek">
+      <span class="volume"><button id="volIcon" aria-label="Mute or unmute" title="Mute">🔊</button><input type="range" id="vol" min="0" max="100" value="100" aria-label="Volume"></span>
+    </div>
+    <div class="msg" id="msg" role="status"></div>
+  </div>
+
+  <aside class="panel">
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button role="tab" data-tab="song" aria-selected="true">Song</button>
+      <button role="tab" data-tab="lyrics" aria-selected="false">Lyrics</button>
+      <button role="tab" data-tab="timing" aria-selected="false">Timing</button>
+      <button role="tab" data-tab="look" aria-selected="false">Look</button>
+      <button role="tab" data-tab="save" aria-selected="false">Save</button>
+    </nav>
+
+    <!-- SONG -->
+    <section class="tabp" data-tab="song" role="tabpanel">
+      <label class="lab" for="title">Song name and singer</label>
+      <div class="ac"><input type="text" id="title" placeholder="Singer – Song name" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="sugg" aria-expanded="false"><ul id="sugg" role="listbox" aria-label="Songs" hidden></ul></div>
+      <div class="seg mode" id="modeSeg" role="group" aria-label="What are you making?">
+        <button data-m="lyrics" aria-pressed="true"><b>Lyric video</b><small>keeps the singing</small></button>
+        <button data-m="karaoke" aria-pressed="false"><b>Karaoke</b><small>removes the vocals</small></button>
+      </div>
+      <button id="goBtn" class="go big">Get lyrics &amp; timing</button>
+      <div id="quickBox" hidden><div class="bar"><i id="quickBar"></i></div></div>
+      <div class="msg" id="quickMsg" role="status"></div>
+      <div id="ytResults" class="list" style="border-top:0;margin-top:0"></div>
+      <div id="quickResults" class="list" style="border-top:0;margin-top:0"></div>
+
+      <div class="box" id="songBox">
+        <div class="lab">Your own audio file</div>
+        <div class="songpick">
+          <label class="btn">Choose file<input type="file" id="fAudio" accept="audio/*,video/*"></label>
+          <span class="file" id="audioName">None</span>
+        </div>
+        <div class="small" style="margin-top:6px">Needed to remove the vocals and to save a video. <span class="onl">Without one, the song plays from YouTube.</span></div>
+      </div>
+
+      <details class="more" id="ytMore">
+        <summary>YouTube link<span class="onl">&nbsp;or search key</span></summary>
+        <div class="row" style="margin-top:8px"><input type="text" id="ytUrl" placeholder="Paste a YouTube link" aria-label="YouTube link" style="flex:1 1 150px"><button id="ytBtn">Use</button></div>
+        <div class="onl" id="ytKeyBox">
+          <label class="lab" for="ytKey" style="margin-top:14px">YouTube search key</label>
+          <div class="row" style="margin-top:0"><input type="text" id="ytKey" placeholder="Paste your key" autocomplete="off" spellcheck="false" style="flex:1 1 150px"><button id="ytKeySave">Save</button></div>
+          <div class="small" id="ytKeyNote" style="margin-top:6px"></div>
+          <details class="steps2"><summary class="small">How to get a free key (about 5 minutes)</summary>
+            <ol class="small">
+              <li>Open <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">console.cloud.google.com</a> and sign in with a Google account. Create a project (any name).</li>
+              <li>Go to <b>APIs &amp; Services → Library</b>, find <b>YouTube Data API v3</b> and press <b>Enable</b>.</li>
+              <li>Go to <b>APIs &amp; Services → Credentials → Create credentials → API key</b>. Copy the key and paste it above.</li>
+              <li>Optional but safer: edit the key, and under <b>API restrictions</b> choose <b>Restrict key → YouTube Data API v3</b>. Leave <b>Application restrictions</b> at <b>None</b>, or the key won't work from a file on your computer.</li>
+            </ol>
+            <p class="small">It's free. Google allows about 100 song searches a day per key. The key stays in this browser only.</p>
+          </details>
+        </div>
+      </details>
+      <p class="small" id="lookupNote" style="margin:4px 0 0"></p>
+    </section>
+
+    <!-- LYRICS -->
+    <section class="tabp" data-tab="lyrics" role="tabpanel" hidden>
+      <div class="row" style="margin-top:0">
+        <button id="findLyr">Find lyrics online</button>
+        <button id="writeLyr" title="Speech recognition listens to your audio file and writes a first draft">Write from the song</button>
+        <label class="btn">Open .txt / .lrc<input type="file" id="fLyr" accept=".txt,.lrc,text/plain"></label>
+      </div>
+      <div class="small" id="lyrNote" style="margin-top:6px"></div>
+      <div id="lyrResults" class="list" style="border-top:0;margin:0"></div>
+      <textarea id="lyr" placeholder="Paste the lyrics here, one line per row, or press “Find lyrics online”…" spellcheck="false" aria-label="Lyrics" style="margin-top:10px"></textarea>
+      <div class="small" id="lineCount">0 lines</div>
+      <details class="more">
+        <summary>Quiz: hide words</summary>
+        <p class="small">Wrap words in curly braces to hide them, like <code>Twinkle {twinkle} little star</code>, or press <b>Hide</b> on a line below. Hidden words show as blanks.</p>
+        <label class="lab">Show the answer
+          <select id="reveal"><option value="after">After the line, for 4 seconds</option><option value="never">Never</option></select>
+        </label>
+      </details>
+      <div class="lab" style="margin-top:16px">Line by line</div>
+      <div class="small">Click a time to jump there. Nudge a line by a tenth of a second, or press <b>Now</b> to set it to where the song is. Blue-bordered times are fixed by hand.</div>
+      <div class="list" id="list"></div>
+    </section>
+
+    <!-- TIMING -->
+    <section class="tabp" data-tab="timing" role="tabpanel" hidden>
+      <p class="small" style="margin-top:0"><b>Auto-sync</b> listens to your audio file and times every line to the singing. “Get lyrics &amp; timing” on the Song tab does this for you when needed.</p>
+      <div class="row" style="margin-top:0">
+        <button id="autoBtn" class="go">Auto-sync</button>
+        <button id="clearT">Clear timings</button>
+      </div>
+      <div id="autoBox" hidden><div class="bar"><i id="autoBar"></i></div><div class="small" id="autoText" style="margin-top:4px"></div></div>
+      <div class="small" id="autoInfo" style="margin-top:8px"></div>
+      <div id="fixBox" hidden class="box">
+        <div class="lab">Fix while it plays</div>
+        <p class="small">The top corner of the video names the line that <kbd>F</kbd> will fix. Press <kbd>F</kbd> (or this button) the moment you hear that line begin. After fixing a few, press <b>Auto-sync</b> again to re-time the rest around them.</p>
+        <button id="fixBtn" style="width:100%;justify-content:center">This line starts now</button>
+      </div>
+      <details class="more">
+        <summary>Settings</summary>
+        <label class="c" style="align-items:flex-start;margin:10px 0"><input type="checkbox" id="accurate" style="width:22px;height:22px;margin-top:2px;accent-color:var(--pink)"><span><b>Accurate mode</b><br><span class="small">A bigger speech model: closer timing, but a 160 MB larger first download and about three times slower.</span></span></label>
+        <label class="c" style="align-items:flex-start;margin:0 0 10px"><input type="checkbox" id="useGpu" checked style="width:22px;height:22px;margin-top:2px;accent-color:var(--pink)"><span><b>Use the graphics card</b><br><span class="small">Much faster on most computers. Turn it off if timing or writing lyrics fails or freezes.</span></span></label>
+        <label class="lab">Language of the lyrics
+          <select id="lang"><option value="auto">Detect from the lyrics</option><option value="english">English</option><option value="ukrainian">Ukrainian</option><option value="russian">Russian</option><option value="croatian">Croatian</option><option value="serbian">Serbian</option><option value="bosnian">Bosnian</option><option value="polish">Polish</option><option value="german">German</option><option value="french">French</option><option value="spanish">Spanish</option><option value="italian">Italian</option><option value="portuguese">Portuguese</option><option value="dutch">Dutch</option></select>
+        </label>
+        <input type="hidden" id="lrcArtist"><input type="hidden" id="lrcTitle">
+      </details>
+      <details class="more" id="pasteBox">
+        <summary>Paste ready-made timings (.lrc)</summary>
+        <p class="small">Copy synced lyrics from <a href="https://lrclib.net" target="_blank" rel="noopener">lrclib.net</a> or anywhere with .lrc timings. Only the times are used, matched to your lyrics line by line.</p>
+        <textarea id="lrcPaste" style="min-height:110px" placeholder="[00:12.30] …" aria-label="Ready-made timings"></textarea>
+      </details>
+      <details class="more">
+        <summary>Tap along yourself</summary>
+        <p class="small">Press start, then tap <kbd>Space</kbd> as each line begins. <kbd>Enter</kbd> marks where a line ends before a long break; <kbd>Backspace</kbd> undoes the last tap.</p>
+        <div class="row" style="margin-top:0">
+          <button id="syncBtn">Start tapping</button>
+          <button id="stopSync" hidden>Stop</button>
+        </div>
+        <div id="tapArea" hidden>
+          <button class="tap" id="tap">TAP</button>
+          <div class="row"><button id="endTap">Line ended</button><button id="undo">Undo</button></div>
+          <div class="tapnext" id="tapNext"></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- LOOK -->
+    <section class="tabp" data-tab="look" role="tabpanel" hidden>
+      <div class="lab">Lyrics style</div>
+      <div class="seg two2" id="styleSeg" role="group" aria-label="Video style">
+        <button data-s="karaoke" aria-pressed="true">Words fill in as they're sung</button>
+        <button data-s="lyrics" aria-pressed="false">Each line fades in</button>
+      </div>
+      <div class="lab" style="margin-top:16px">Font <span class="small">· “Кир” = has Cyrillic</span></div>
+      <div class="grid" id="fonts"></div>
+      <div class="opts">
+        <label>Text size<input type="range" id="size" min="44" max="120" value="78"></label>
+        <label>Effect<select id="fx"><option value="outline">Outline</option><option value="glow">Neon glow</option><option value="shadow">Drop shadow</option><option value="box">Highlight box</option><option value="none">Plain</option></select></label>
+        <label>Position<select id="pos"><option value="mid">Middle</option><option value="low">Lower third</option><option value="top">Top</option></select></label>
+        <label>Letters<select id="case"><option value="as">As typed</option><option value="up">ALL CAPS</option></select></label>
+        <label class="c"><input type="color" id="cFill" value="#ff3d8b">Sung colour</label>
+        <label class="c"><input type="color" id="cInk" value="#ffffff">Text colour</label>
+      </div>
+      <div class="lab" style="margin-top:16px">Background</div>
+      <div class="grid" id="bgs"></div>
+      <div class="opts">
+        <label class="btn" style="justify-content:center">Your image or video<input type="file" id="fBg" accept="image/*,video/*"></label>
+        <label class="c"><input type="color" id="cBg" value="#2a1150">Background colour</label>
+        <label>Dim background<input type="range" id="dim" min="0" max="85" value="45"></label>
+        <label>Motion<input type="range" id="speed" min="0" max="200" value="100"></label>
+      </div>
+      <label class="c" style="margin-top:10px"><input type="checkbox" id="beatPulse" checked style="width:22px;height:22px;accent-color:var(--pink)"><span>Pulse to the beat, and count in on the beat before each line <span class="small" id="beatInfo"></span></span></label>
+      <details class="more">
+        <summary>Pitch line and singing score</summary>
+        <label class="c" style="margin-top:6px"><input type="checkbox" id="pitchLine" style="width:22px;height:22px;accent-color:var(--pink)"><span>Show the singer's melody as a pitch line</span></label>
+        <div class="row"><button id="micBtn">Sing along and score (microphone)</button></div>
+        <p class="small">The melody is worked out from the separated vocals (about a minute the first time). Your voice shows as blue dots and scores when it's within a semitone of the melody; singing an octave higher or lower counts too. Use headphones, or the microphone also hears the song. <span id="pitchInfo"></span></p>
+      </details>
+      <details class="more" id="duetBox">
+        <summary>Duet: two singers</summary>
+        <p class="small" style="margin:6px 0">Give each singer their own colour. Mark a line with the small singer button next to it in the line list (Timing tab), or let the app guess from the voices.</p>
+        <div class="opts">
+          <label class="c">Singer 1 <input id="s1Name" placeholder="Name (optional)" maxlength="30"></label>
+          <label class="c">Singer 2 <input id="s2Name" placeholder="Name (optional)" maxlength="30"></label>
+          <label class="c"><input type="color" id="cFill2" value="#3de0ff">Singer 2 colour</label>
+          <label class="c"><input type="color" id="cFill3" value="#ffd23d">Both together</label>
+        </div>
+        <p class="small" style="margin:4px 0">Singer 1 uses the sung colour above.</p>
+        <label class="c" style="margin-top:6px"><input type="checkbox" id="showNames" checked style="width:22px;height:22px;accent-color:var(--pink)"><span>Show the singer's name above the line</span></label>
+        <div class="row"><button id="guessWho">Guess who sings each line</button><button id="clearWho">Clear singers</button></div>
+        <p class="small">The guess listens to each line with a small voice-recognition model (7 MB, first time only). It's most reliable with a man and a woman and less sure with two women; marking two or three lines of each singer first helps. It always splits the lines in two, so use it only for a duet. Lines sung together stay for you to mark. <span id="whoInfo"></span></p>
+      </details>
+      <details class="more">
+        <summary>Sound</summary>
+        <p class="small">“What are you making?” on the Song tab sets this for you. Pick here for a guide vocal or a quiz.</p>
+        <div class="seg" id="vocSeg" role="group" aria-label="Vocals">
+          <button data-v="orig" aria-pressed="true">Original</button>
+          <button data-v="inst" aria-pressed="false">No vocals</button>
+          <button data-v="guide" aria-pressed="false">Quiet guide vocal</button>
+          <button data-v="quiz" aria-pressed="false">Quiz: no vocals on hidden lines</button>
+        </div>
+        <div id="guideRow" class="row" hidden><label class="c" style="flex:1">Guide level<input type="range" id="guide" min="0" max="80" value="25"></label></div>
+        <div id="sepBox" hidden><div class="bar"><i id="sepBar"></i></div><div class="small" id="sepText"></div></div>
+        <div class="row"><button id="saveInst" hidden>Save instrumental (.wav)</button></div>
+        <div id="instBox" style="margin:8px 0">
+          <b>Instruments in the backing track</b>
+          <p class="small" style="margin:4px 0 6px">Split the music into drums, bass and the rest, then leave out any of them (for example, drums only to practise timing). Needs a graphics card; downloads a model of about 100–180 MB the first time.</p>
+          <div class="row"><button id="splitInst">Split into instruments</button></div>
+          <div class="row" id="instRow" hidden>
+            <label class="c"><input type="checkbox" data-i="0" checked> Drums</label>
+            <label class="c"><input type="checkbox" data-i="1" checked> Bass</label>
+            <label class="c"><input type="checkbox" data-i="2" checked> Guitar, keys and the rest</label>
+          </div>
+          <div class="small" id="instText"></div>
+        </div>
+        <p class="small">Removing vocals downloads a 36 MB model the first time; a 3-minute song takes about a minute.</p>
+      </details>
+    </section>
+
+    <!-- SAVE -->
+    <section class="tabp out" data-tab="save" role="tabpanel" hidden>
+      <p class="small" style="margin-top:0">The video records in real time (a 3-minute song takes 3 minutes). Keep this tab visible while it records. It needs your own audio file.</p>
+      <div class="row" style="margin-top:0">
+        <button id="rec" class="go">Record video</button>
+        <button id="cancelRec" hidden>Cancel</button>
+      </div>
+      <div class="bar" id="recBar" hidden><i></i></div>
+      <div id="result"></div>
+      <div class="row"><button id="copyLrc">Copy timings (.lrc)</button></div>
+      <div class="msg" id="msg2" role="status"></div>
+    </section>
+  </aside>
+</main>
+<p class="small credits">Vocal separation: Spleeter by Deezer (MIT), run in your browser with ONNX Runtime Web.</p>
+<audio id="au" preload="auto"></audio>
+<video id="bgv" muted loop playsinline hidden></video>
+<script src="align.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

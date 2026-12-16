@@ -1,0 +1,5 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": { "namespace": "android_app", "package_name": "io.github.ratko222.karaokemaker",
+    "sha256_cert_fingerprints": ["EE:D0:37:CA:90:9F:EB:E1:23:CB:1D:C6:70:7F:65:A0:F4:81:E3:42:DA:4F:96:28:6C:80:20:34:7F:51:A6:B0"] }
+}]

@@ -1,0 +1,41 @@
+plugins { id 'com.android.application' }
+
+// The app opens the Karaoke Maker website full-screen in the phone's Chrome (a Trusted Web Activity),
+// so it works exactly like the site in Chrome, graphics card included.
+def host = 'ratko222.github.io'
+def startUrl = 'https://ratko222.github.io/karaoke-maker/'
+
+android {
+    namespace 'io.github.ratko222.karaokemaker'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'io.github.ratko222.karaokemaker'
+        minSdk 21
+        targetSdk 34
+        versionCode (System.getenv('VERSION_CODE') ?: '1').toInteger()
+        versionName System.getenv('VERSION_NAME') ?: '1.0.0'
+        manifestPlaceholders = [hostName: host, defaultUrl: startUrl, launcherName: 'Karaoke Maker']
+        resValue 'string', 'asset_statements', """[{ "relation": ["delegate_permission/common.handle_all_urls"], "target": { "namespace": "web", "site": "https://${host}" } }]"""
+    }
+    signingConfigs {
+        release {
+            if (System.getenv('KEYSTORE_PATH')) {
+                storeFile file(System.getenv('KEYSTORE_PATH'))
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}
