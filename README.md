@@ -3,7 +3,7 @@
 Make lyric videos and karaoke videos from your songs: find the lyrics and their timing, time every word,
 remove the vocals, pick a look, and save the video. Everything runs on your own device.
 
-**Open it:** https://ratko222.github.io/karaoke-maker/
+**Open it:** https://ratko222.github.io/The-Karaoke/
 
 ## Get the app
 

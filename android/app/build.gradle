@@ -3,7 +3,7 @@ plugins { id 'com.android.application' }
 // The app opens the Karaoke Maker website full-screen in the phone's Chrome (a Trusted Web Activity),
 // so it works exactly like the site in Chrome, graphics card included.
 def host = 'ratko222.github.io'
-def startUrl = 'https://ratko222.github.io/karaoke-maker/'
+def startUrl = 'https://ratko222.github.io/The-Karaoke/'
 
 android {
     namespace 'io.github.ratko222.karaokemaker'
