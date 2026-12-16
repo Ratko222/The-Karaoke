@@ -37,14 +37,14 @@ jobs:
           fi
           export KEYSTORE_PATH="$RUNNER_TEMP/release.jks"
           export VERSION_NAME="${GITHUB_REF_NAME#v}"; case "$VERSION_NAME" in [0-9]*) ;; *) VERSION_NAME=1.0.0;; esac
-          gradle assembleRelease --no-daemon 2>&1 | tee "$RUNNER_TEMP/build.log"
+          gradle assembleRelease --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/build.log"
           mkdir -p ../out
           if [ "$SIGNED" = 1 ]; then cp app/build/outputs/apk/release/app-release.apk ../out/Karaoke-Maker-android.apk; fi
       - name: Show what went wrong
         if: failure()
         shell: bash
         run: |
-          grep -iE -A12 "what went wrong|^e: |error:" "$RUNNER_TEMP/build.log" | grep -v "^\s*$" | head -45 | while IFS= read -r l; do echo "::error::$l"; done
+          grep -iE -A6 "what went wrong|^e: |error:|build.gradle|Caused by" "$RUNNER_TEMP/build.log" | grep -v "^\s*$" | head -45 | while IFS= read -r l; do echo "::error::$l"; done
       - uses: actions/upload-artifact@v4
         with: { name: android, path: out/*, if-no-files-found: ignore }
   desktop:
