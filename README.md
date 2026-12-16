@@ -26,7 +26,7 @@ You can also install the website itself: the install icon in Chrome or Edge's ad
 | `desktop/` | The Windows, Mac and Linux app (Electron). It serves the website's files on your computer only. |
 | `android/` | The Android app (a Trusted Web Activity that opens the website in Chrome, full-screen). |
 | `assetlinks/` | The file that lets the Android app open without an address bar (see below). |
-| `.github/workflows/` | `website.yml` publishes the site on every change to `src/`; `apps.yml` builds the apps when you push a tag like `v1.0.1`. |
+| `.github/workflows/` | `website.yml` publishes the site on every change to `src/`; `apps.yml` builds the apps: Actions → Apps → Run workflow, or a commit whose message contains `[build]`. |
 
 ### Android without an address bar
 
