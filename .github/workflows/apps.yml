@@ -29,7 +29,11 @@ jobs:
           VERSION_CODE: ${{ github.run_number }}
         run: |
           set -o pipefail
-          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"; SIGNED=1
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/release.jks" 2>/dev/null || { echo "::error::ANDROID_KEYSTORE isn't valid: paste the whole contents of ANDROID_KEYSTORE.txt (it starts with MII)."; exit 1; }
+            KEYSTORE_PASSWORD="$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '\r\n')"; export KEYSTORE_PASSWORD KEY_PASSWORD="$KEYSTORE_PASSWORD"
+            keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass "$KEYSTORE_PASSWORD" -alias karaoke >/dev/null 2>&1 || { echo "::error::The key and its password don't match (size $(wc -c < "$RUNNER_TEMP/release.jks") bytes). Check that ANDROID_KEYSTORE_PASSWORD is exactly the contents of ANDROID_KEYSTORE_PASSWORD.txt."; exit 1; }
+            SIGNED=1
           else # no key stored yet: build with a throwaway key to check the build, but don't publish that app
             keytool -genkeypair -keystore "$RUNNER_TEMP/release.jks" -alias karaoke -keyalg RSA -keysize 2048 -validity 1 -storepass tmp123 -keypass tmp123 -dname CN=test
             export KEYSTORE_PASSWORD=tmp123 KEY_PASSWORD=tmp123; SIGNED=0
