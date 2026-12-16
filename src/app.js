@@ -628,13 +628,13 @@ async function getSepPack(onP){
 }
 const asrSent={};
 const asrSending={};
-function sendAsrFiles(model){ // downloads once, even when two jobs ask at the same time
+function sendAsrFiles(model,ui){ // downloads once, even when two jobs ask at the same time
   if(window.KM_ONLINE||asrSent[model])return Promise.resolve();
-  return asrSending[model]||(asrSending[model]=sendAsrFilesNow(model).finally(()=>{delete asrSending[model]}));
+  return asrSending[model]||(asrSending[model]=sendAsrFilesNow(model,ui).finally(()=>{delete asrSending[model]}));
 }
-async function sendAsrFilesNow(model){
+async function sendAsrFilesNow(model,ui){
   const spec=HOST.asr[model],mb=model==='small'?160:50;let got=0;const total=mb*1e6+(asrSent.wasm?0:21.6e6);
-  const tick=n=>{got+=n;autoUI(.45+.12*Math.min(1,got/total),'Downloading the speech model… '+Math.round(Math.min(1,got/total)*(mb+(asrSent.wasm?0:22)))+' of '+(mb+(asrSent.wasm?0:22))+' MB (first time only)')};
+  const tick=n=>{got+=n;(ui||autoUI)(.45+.12*Math.min(1,got/total),'Downloading the speech model… '+Math.round(Math.min(1,got/total)*(mb+(asrSent.wasm?0:22)))+' of '+(mb+(asrSent.wasm?0:22))+' MB (first time only)')};
   const wasm=asrSent.wasm?null:(await pageFetch(HOST.asrWasm,tick)).buffer;
   const files=Object.assign({},await unzipEntries(await pageFetch(spec.cfg[0],tick)));
   const part=async list=>{const o=[];for(const u of list)o.push(Object.values(await unzipEntries(await pageFetch(u,tick)))[0]);return joinU8(o)};
@@ -642,7 +642,7 @@ async function sendAsrFilesNow(model){
   files['onnx/decoder_model_merged_quantized.onnx']=await part(spec.dec);
   const hand=()=>new Promise((ok,no)=>{
     if(!asrWorker){try{asrWorker=window.KM_ASR_URL?new Worker(window.KM_ASR_URL):new Worker('asr.js',{type:'module'})}catch(e){return no(new Error('This browser cannot run the speech model.'))}}
-    asrWorker.onmessage=e=>{if(e.data.type==='filesok')ok()};asrWorker.onerror=()=>no(new Error('The speech model could not start in this browser.'));
+    const wk0=asrWorker,tmo=setTimeout(()=>{try{wk0.terminate()}catch(e){}if(asrWorker===wk0)asrWorker=null;no(new Error('the speech model stopped responding'))},90000);asrWorker.onmessage=e=>{if(e.data.type==='filesok'){clearTimeout(tmo);ok()}};asrWorker.onerror=()=>no(new Error('The speech model could not start in this browser.'));
     asrWorker.postMessage({type:'files',model,files,wasm});
   });
   const q=asrQueue.then(hand,hand);asrQueue=q.catch(()=>{});await q;
@@ -658,7 +658,7 @@ async function sendCtcFiles(){ // the word aligner, stored with the hosted versi
   files['onnx/model_quantized.onnx']=joinU8(o);
   const hand=()=>new Promise((ok,no)=>{
     if(!asrWorker){try{asrWorker=window.KM_ASR_URL?new Worker(window.KM_ASR_URL):new Worker('asr.js',{type:'module'})}catch(e){return no(new Error('This browser cannot run the speech model.'))}}
-    asrWorker.onmessage=e=>{if(e.data.type==='filesok')ok()};asrWorker.onerror=()=>no(new Error('The speech model could not start in this browser.'));
+    const wk0=asrWorker,tmo=setTimeout(()=>{try{wk0.terminate()}catch(e){}if(asrWorker===wk0)asrWorker=null;no(new Error('the speech model stopped responding'))},90000);asrWorker.onmessage=e=>{if(e.data.type==='filesok'){clearTimeout(tmo);ok()}};asrWorker.onerror=()=>no(new Error('The speech model could not start in this browser.'));
     asrWorker.postMessage({type:'files',model:'ctc',files,wasm});
   });
   const q=asrQueue.then(hand,hand);asrQueue=q.catch(()=>{});await q;
@@ -671,7 +671,7 @@ async function sendSpkFiles(ui){ // the voice model for duets (7 MB), stored wit
   const files=await unzipEntries(await pageFetch(HOST.spk,tick));
   const hand=()=>new Promise((ok,no)=>{
     if(!asrWorker){try{asrWorker=window.KM_ASR_URL?new Worker(window.KM_ASR_URL):new Worker('asr.js',{type:'module'})}catch(e){return no(new Error('This browser cannot run the voice model.'))}}
-    asrWorker.onmessage=e=>{if(e.data.type==='filesok')ok()};asrWorker.onerror=()=>no(new Error('The voice model could not start in this browser.'));
+    const wk0=asrWorker,tmo=setTimeout(()=>{try{wk0.terminate()}catch(e){}if(asrWorker===wk0)asrWorker=null;no(new Error('the speech model stopped responding'))},90000);asrWorker.onmessage=e=>{if(e.data.type==='filesok'){clearTimeout(tmo);ok()}};asrWorker.onerror=()=>no(new Error('The voice model could not start in this browser.'));
     asrWorker.postMessage({type:'files',model:'spk',files,wasm});
   });
   const q=asrQueue.then(hand,hand);asrQueue=q.catch(()=>{});await q;
@@ -703,6 +703,7 @@ function noteLookup(){
     :'This page can\'t reach other websites, so it can\'t look songs up. The online edition can. Here: choose your audio file, paste the lyrics on the Lyrics tab, and press the button: Auto-sync times them.';
 }
 function useLRCLIB(item,others){
+  {const seen=new Set([item.syncedLyrics||item.id]);others=(others||[]).filter(x=>{const k=x.syncedLyrics||x.id;if(seen.has(k))return false;seen.add(k);return true})} // the same timings listed twice are no choice
   // lyrics and timing straight from LRCLIB; no Auto-sync. Keeps the person's own lyrics if they pasted some.
   const own=lines.length>0&&!lines.every(l=>l.fromLRCLIB);let added=0,relocked=0;
   if(own){
@@ -956,10 +957,21 @@ function asrCall(msg,transfer,onMsg,ui){ // one request at a time: the worker an
   const run=()=>asrCallNow(msg,transfer,onMsg,ui);const p=asrQueue.then(run,run);asrQueue=p.catch(()=>{});return p;
 }
 let gpuUsed=false;
+// if the speech worker goes quiet for this long (a stuck graphics card, or the worker ran out of memory and died
+// without a word), it is restarted on the processor and the job fails, so nothing waits behind it for ever
+let asrNoGpu=false,asrCancel=null;const ASR_QUIET_MS=150000;
 function asrCallNow(msg,transfer,onMsg,ui){
-  return new Promise((ok,no)=>{
+  return new Promise((ok0,no0)=>{
+    let dog=0;const settle=f=>v=>{clearInterval(dog);if(asrCancel===cancel)asrCancel=null;f(v)},ok=settle(ok0),no=settle(no0);let heard=Date.now();
+    const cancel=()=>no(new Error('cancelled'));asrCancel=cancel;
     if(!asrWorker){try{asrWorker=window.KM_ASR_URL?new Worker(window.KM_ASR_URL):new Worker('asr.js',{type:'module'})}catch(e){return no(new Error('This browser cannot run the speech model.'))}}
-    asrWorker.onmessage=e=>{const d=e.data;
+    const wk=asrWorker;
+    dog=setInterval(()=>{if(Date.now()-heard<ASR_QUIET_MS)return;
+      try{wk.terminate()}catch(e){}if(asrWorker===wk)asrWorker=null;for(const k in asrSent)delete asrSent[k];
+      if(gpuUsed||!asrNoGpu){asrNoGpu=true} // next time: the processor
+      no(new Error('the speech model stopped responding'))},5000);
+    (ui||autoUI)(.03,msg.type==='ctc'?'Starting the word aligner…':'Starting the speech model…');
+    asrWorker.onmessage=e=>{const d=e.data;heard=Date.now();
       if(d.type==='load'){const mb=d.mb||50;(ui||autoUI)(.45+.12*d.p,'Downloading the '+(d.what==='voice'?'voice':'speech')+' model… '+Math.round(d.p*mb)+' of '+mb+' MB (first time only)')}
       else if(d.type==='stage')(ui||autoUI)(.57,d.text);
       else if(d.type==='spk')ok(d.prints);
@@ -970,12 +982,17 @@ function asrCallNow(msg,transfer,onMsg,ui){
       else if(d.type==='device')gpuUsed=d.device==='gpu';
       else if(d.type==='error')no(new Error(d.text))};
     asrWorker.onerror=ev=>{ev.preventDefault&&ev.preventDefault();asrWorker.terminate();asrWorker=null;no(new Error('The speech model could not start in this browser.'))};
-    asrWorker.postMessage(Object.assign({base:new URL('./',location.href).href,model:look.accurate?'small':'base',nogpu:look.gpu===false},msg),transfer||[]);
+    asrWorker.postMessage(Object.assign({base:new URL('./',location.href).href,model:look.accurate?'small':'base',nogpu:look.gpu===false||asrNoGpu},msg),transfer||[]);
   });
 }
 /* Check the lyrics against the singing: transcribe the song (the full mix, which the speech model hears best)
    and flag lines that can't be heard in it — probably not sung, or sung quite differently. Runs after the timing. */
-let heardJob=0,heardFor=null;
+let heardJob=0,heardFor=null,heardBusy=false;
+function stopHeardCheck(){ // timing and writing come first: a lyrics check still listening is stopped and runs again later
+  if(!heardBusy)return;heardJob++;heardFor=null;heardBusy=false;
+  try{asrWorker&&asrWorker.terminate()}catch(e){}asrWorker=null;for(const k in asrSent)delete asrSent[k];
+  if(asrCancel)asrCancel();lyrNote('');$('#checkLyr').disabled=false;
+}
 async function checkHeard(manual){
   if(!manual&&look.checkLyr===false)return;
   if(!hasOwnAudio()||au===ytMedia||lines.length<3){if(manual)lyrNote('Checking the lyrics needs your own audio file and the lyrics.');return}
@@ -984,9 +1001,10 @@ async function checkHeard(manual){
   $('#checkLyr').disabled=true;
   try{
     while(sepBusy||wordsBusy||writeBusy||$('#autoBtn').disabled){await new Promise(r=>setTimeout(r,1000));if(stale())return}
-    lyrNote('Checking the lyrics against the singing…');
-    const audio=await mixdown16k(),model=window.KM_ONLINE&&look.gpu!==false?'turbo':'small';
-    if(!window.KM_ONLINE)await sendAsrFiles(model);
+    lyrNote('Checking the lyrics against the singing…');heardBusy=true;
+    const audio=await mixdown16k(),model='small'; // small is enough to tell sung lines from the rest, and quick to load
+    const noteUI=(p,t)=>{if(!stale())lyrNote(t)}; // the check reports under the Lyrics box, not over the timing
+    if(!window.KM_ONLINE)await sendAsrFiles(model,noteUI);
     const lang=$('#lang').value==='auto'?undefined:$('#lang').value;
     const words=await asrCall({type:'transcribe',model,audio,language:lang,win:28},[],d=>{if(!stale())lyrNote('Checking the lyrics against the singing… '+Math.round(d.p*100)+'%')},(p,t)=>{if(!stale())lyrNote(t)});
     if(stale())return;
@@ -1005,7 +1023,7 @@ async function checkHeard(manual){
       $('#tidyUndoBtn').onclick=e2=>{e2.preventDefault();if(!tidyUndo)return;lines=tidyUndo.lines;$('#lyr').value=tidyUndo.text;tidyUndo=null;TL=null;refresh();save();lyrNote('Lines put back.')}};
     $('#keepUnheard').onclick=e=>{e.preventDefault();lines.forEach(l=>delete l.unheard);refresh();save();lyrNote('Kept all lines.')};
   }catch(e){if(!stale())lyrNote('The lyrics check couldn\'t run: '+whyFailed(e))}
-  finally{$('#checkLyr').disabled=false}
+  finally{if(!stale()){heardBusy=false;$('#checkLyr').disabled=false}}
 }
 function textsKey(){return lines.map(l=>plain(l.text)).join('\n')}
 /* ---------- word-by-word timing for karaoke: line times are known, so the speech model only places the words ---------- */
@@ -1013,6 +1031,7 @@ let wordsBusy=false;
 const needsWords=()=>lines.some(l=>l.start!=null&&!l.wo&&plain(l.text).trim().split(/\s+/).length>1);
 async function timeWords(){
   if(wordsBusy||au===ytMedia||!origUrl||!needsWords())return;
+  stopHeardCheck();
   wordsBusy=true;const done=(p,t)=>{autoUI(p,t);$('#autoBox').hidden=p==null};
   try{
     while(sepBusy||$('#autoBtn').disabled)await new Promise(r=>setTimeout(r,500)); // one heavy job at a time
@@ -1022,13 +1041,15 @@ async function timeWords(){
     autoUI(.02,'Timing every word for karaoke…');
     if(useCtc(lang,texts)&&stems){ // line every letter up with the vocals, each line starting where it already does
       try{
-        const voc=await downmix16k(),r=await ctcTime(texts,voc,lines.map(l=>l.start),.05,.98);
+        const voc=await downmix16k();let r;
+        try{r=await ctcTime(texts,voc,lines.map(l=>l.start),.05,.98)}
+        catch(e){if(!/stopped responding/.test(e.message))throw e;autoUI(.05,'The graphics card got stuck; timing the words on the processor instead (slower)…');r=await ctcTime(texts,await downmix16k(),lines.map(l=>l.start),.05,.98)}
         if(origUrl!==url0||textsKey()!==key0){done(null);return}
         let n=0;
         r.forEach((x,i)=>{const l=lines[i];if(!x||l.wo||l.start==null||x.words.length<2)return;
           const o=x.words.map(t=>+Math.max(0,t-l.start).toFixed(2));for(let k=1;k<o.length;k++)if(o[k]<o[k-1])o[k]=o[k-1];
           l.wo=o;if(forcedWords&&forcedWords.length===lines.length)forcedWords[i]=o.map(v=>l.start+v);n++});
-        refresh();done(1,'Done: word-by-word timing for '+n+' of '+idx.length+' lines. Press Play.');return;
+        refresh();done(1,'Done: word-by-word timing for '+n+' of '+idx.length+' lines. Press Play.');setTimeout(()=>checkHeard(),1500);return;
       }catch(e){console.error(e)} // fall through to the speech model
     }
     const audio=await mixdown16k(),T=audio.length/16000;
@@ -1051,7 +1072,7 @@ async function timeWords(){
       if(o[o.length-1]<0.1*(o.length-1))return; // nothing usable: the line fills evenly instead
       l.wo=o;if(forcedWords&&forcedWords.length===lines.length)forcedWords[i]=o.map(x=>l.start+x);n++}));
     refresh();
-    done(1,'Done: word-by-word timing for '+n+' of '+idx.length+' lines. Press Play.');
+    done(1,'Done: word-by-word timing for '+n+' of '+idx.length+' lines. Press Play.');setTimeout(()=>checkHeard(),1500);
   }catch(e){done(null);say('Word timing failed ('+(e.message||e)+'). Lines fill evenly instead.')}
   finally{wordsBusy=false;setTimeout(()=>{busyMsg=null},1500)}
 }
@@ -1178,7 +1199,7 @@ async function writeLyrics(){
   if(writeBusy)return;
   if(!hasOwnAudio()){showTab('song');return say('Writing lyrics needs your own audio file: the app has to hear the song. Choose it on the Song tab.')}
   const had=$('#lyr').value.trim();
-  writeBusy=true;$('#writeLyr').disabled=true;$('#goBtn').disabled=true;
+  stopHeardCheck();writeBusy=true;$('#writeLyr').disabled=true;$('#goBtn').disabled=true;
   try{
     while(sepBusy||wordsBusy||$('#autoBtn').disabled)await new Promise(r=>setTimeout(r,500));
     autoUI(.01,'Separating the vocals so the words are clearer…');
@@ -1212,6 +1233,7 @@ async function writeLyrics(){
 const TR_SOURCE='mix'; // what the speech model listens to when writing lyrics: 'mix' or 'voc' (set from the accuracy tests)
 $('#writeLyr').onclick=writeLyrics;
 async function autoSync(){
+  stopHeardCheck();
   tidyLines(); // never time a heading as if it were sung
   if(au===ytMedia)return ytAutoSync();
   if(!origUrl)return say('Auto-sync needs your own audio file: choose it on the Song tab.');
