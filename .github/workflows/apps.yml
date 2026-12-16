@@ -43,7 +43,8 @@ jobs:
       - name: Show what went wrong
         if: failure()
         shell: bash
-        run: grep -iE "error|fail|what went wrong|exception" "$RUNNER_TEMP/build.log" | head -40 | while IFS= read -r l; do echo "::error::$l"; done
+        run: |
+          grep -iE -A12 "what went wrong|^e: |error:" "$RUNNER_TEMP/build.log" | grep -v "^\s*$" | head -45 | while IFS= read -r l; do echo "::error::$l"; done
       - uses: actions/upload-artifact@v4
         with: { name: android, path: out/*, if-no-files-found: ignore }
   desktop:
