@@ -76,6 +76,7 @@ details.adv[open]>summary{border-color:var(--pink)}
 .seg.mode button{min-height:60px;flex-direction:column;gap:0;font-size:17px}
 .seg.mode small{font-size:13px;font-weight:400;opacity:.85}
 .li .tx mark{background:color-mix(in srgb,var(--cyan) 22%,transparent);color:inherit;border-radius:4px;padding:0 3px;border-bottom:2px dashed var(--cyan)}
+.li .tx em.unheard{font-style:normal;font-size:11px;font-weight:700;color:#1b1033;background:#ffb84d;border-radius:6px;padding:1px 6px;margin-right:4px}
 .li .nud button.who{min-width:44px;font-weight:700}
 .li .nud button[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:#06121a;font-weight:700}
 .quiz{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
@@ -191,6 +192,7 @@ details.more>*+*{margin-top:8px}
         <button data-m="lyrics" aria-pressed="true"><b>Lyric video</b><small>keeps the singing</small></button>
         <button data-m="karaoke" aria-pressed="false"><b>Karaoke</b><small>removes the vocals</small></button>
       </div>
+      <div class="row" id="singerRow" hidden style="margin:-4px 0 12px"><label class="c" style="flex:1">Keep the singer, quietly<input type="range" id="singerVol" min="0" max="80" step="5" value="0" style="flex:1"><b id="singerVal" style="min-width:3em;text-align:right">off</b></label></div>
       <button id="goBtn" class="go big">Get lyrics &amp; timing</button>
       <div id="quickBox" hidden><div class="bar"><i id="quickBar"></i></div></div>
       <div class="msg" id="quickMsg" role="status"></div>
@@ -231,6 +233,7 @@ details.more>*+*{margin-top:8px}
     <section class="tabp" data-tab="lyrics" role="tabpanel" hidden>
       <div class="row" style="margin-top:0">
         <button id="findLyr">Find lyrics online</button>
+        <button id="checkLyr" title="Listens to your audio file and marks lines that aren't sung">Check against the song</button>
         <button id="writeLyr" title="Speech recognition listens to your audio file and writes a first draft">Write from the song</button>
         <label class="btn">Open .txt / .lrc<input type="file" id="fLyr" accept=".txt,.lrc,text/plain"></label>
       </div>
@@ -266,7 +269,8 @@ details.more>*+*{margin-top:8px}
       </div>
       <details class="more">
         <summary>Settings</summary>
-        <label class="c" style="align-items:flex-start;margin:10px 0"><input type="checkbox" id="accurate" style="width:22px;height:22px;margin-top:2px;accent-color:var(--pink)"><span><b>Accurate mode</b><br><span class="small">A bigger speech model: closer timing, but a 160 MB larger first download and about three times slower.</span></span></label>
+        <label class="c" style="align-items:flex-start;margin:0 0 10px"><input type="checkbox" id="checkLyrAuto" checked style="width:22px;height:22px;flex:none;accent-color:var(--pink)"><span>After timing, check the lyrics against the singing and mark lines that aren't heard (takes a few minutes, in the background)</span></label>
+<label class="c" style="align-items:flex-start;margin:10px 0"><input type="checkbox" id="accurate" style="width:22px;height:22px;margin-top:2px;accent-color:var(--pink)"><span><b>Accurate mode</b><br><span class="small">A bigger speech model: closer timing, but a 160 MB larger first download and about three times slower.</span></span></label>
         <label class="c" style="align-items:flex-start;margin:0 0 10px"><input type="checkbox" id="useGpu" checked style="width:22px;height:22px;margin-top:2px;accent-color:var(--pink)"><span><b>Use the graphics card</b><br><span class="small">Much faster on most computers. Turn it off if timing or writing lyrics fails or freezes.</span></span></label>
         <label class="lab">Language of the lyrics
           <select id="lang"><option value="auto">Detect from the lyrics</option><option value="english">English</option><option value="ukrainian">Ukrainian</option><option value="russian">Russian</option><option value="croatian">Croatian</option><option value="serbian">Serbian</option><option value="bosnian">Bosnian</option><option value="polish">Polish</option><option value="german">German</option><option value="french">French</option><option value="spanish">Spanish</option><option value="italian">Italian</option><option value="portuguese">Portuguese</option><option value="dutch">Dutch</option></select>
@@ -306,7 +310,7 @@ details.more>*+*{margin-top:8px}
         <label>Text size<input type="range" id="size" min="44" max="120" value="78"></label>
         <label>Effect<select id="fx"><option value="outline">Outline</option><option value="glow">Neon glow</option><option value="shadow">Drop shadow</option><option value="box">Highlight box</option><option value="none">Plain</option></select></label>
         <label>Position<select id="pos"><option value="mid">Middle</option><option value="low">Lower third</option><option value="top">Top</option></select></label>
-        <label>Letters<select id="case"><option value="as">As typed</option><option value="up">ALL CAPS</option></select></label>
+        <label>Letters<select id="case"><option value="first">Capital at the start of each line</option><option value="as">As typed</option><option value="up">ALL CAPS</option></select></label>
         <label class="c"><input type="color" id="cFill" value="#ff3d8b">Sung colour</label>
         <label class="c"><input type="color" id="cInk" value="#ffffff">Text colour</label>
       </div>
@@ -319,6 +323,8 @@ details.more>*+*{margin-top:8px}
         <label>Motion<input type="range" id="speed" min="0" max="200" value="100"></label>
       </div>
       <label class="c" style="margin-top:10px"><input type="checkbox" id="beatPulse" checked style="width:22px;height:22px;accent-color:var(--pink)"><span>Pulse to the beat, and count in on the beat before each line <span class="small" id="beatInfo"></span></span></label>
+      <label class="c" style="margin-top:6px"><input type="checkbox" id="titleCard" checked style="width:22px;height:22px;accent-color:var(--pink)"><span>Open with the song name and singer, big, until the singing starts</span></label>
+      <label class="c" style="margin-top:6px"><input type="checkbox" id="beatBg" checked style="width:22px;height:22px;accent-color:var(--pink)"><span>Move the background with the song's beat (it speeds up and slows down with the tempo)</span></label>
       <details class="more">
         <summary>Pitch line and singing score</summary>
         <label class="c" style="margin-top:6px"><input type="checkbox" id="pitchLine" style="width:22px;height:22px;accent-color:var(--pink)"><span>Show the singer's melody as a pitch line</span></label>

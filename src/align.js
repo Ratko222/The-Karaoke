@@ -456,6 +456,81 @@
       return { t: w[0], words: w };
     });
   }
+  /* Lines in pasted or downloaded lyrics that aren't sung: section headings ([Verse 1: Inés], Chorus:), notes
+     ((x2), Repeat chorus, [Instrumental]), credits and website leftovers (Embed, You might also like).
+     Returns the sung lines, what was taken out and why, and who sings each line when the headings name singers. */
+  var SECTION = '(?:intro|verse|pre[- ]?chorus|post[- ]?chorus|chorus|refrain|hook|bridge|breakdown|interlude|instrumental|solo|guitar solo|outro|coda|break|drop|spoken|spoken word|ad[- ]?libs?|skit|part|segment|tag|vamp|vers|strofa|strophe|ritornello|estribillo|coro|puente|refrão|refrain|couplet|pont|ponte|strofa|ritornell)';
+  var HEAD = new RegExp('^' + SECTION + '(?:\\s*\\d+)?(?:\\s*[:\\-–]\\s*(.*))?$', 'i');
+  function lyricNotes(text) {
+    var keep = [], removed = [], who = [], names = [], cur = null, per = [];
+    var nameIdx = function (n) { n = n.trim(); var k = names.findIndex(function (x) { return x.toLowerCase() === n.toLowerCase(); }); if (k < 0) { names.push(n); k = names.length - 1; } return k; };
+    var singersOf = function (s) { // "Inés", "Inés & Mark", "Both", "All"
+      if (!s) return null; s = s.replace(/[\])]+$/, '').trim(); if (!s) return null;
+      if (/^(both|all|together|everyone|svi|oba|obje|todos|tous)$/i.test(s)) return 'both';
+      var parts = s.split(/\s*(?:&|\+|,|\/|\band\b|\bi\b|\by\b|\bet\b|\bwith\b|\bfeat\.?\b|\bft\.?\b)\s*/i).filter(Boolean);
+      if (parts.length > 1) { parts.forEach(nameIdx); return 'both'; }
+      return nameIdx(parts[0]);
+    };
+    String(text).split(/\r?\n/).forEach(function (raw, idx) {
+      var line = raw.trim(), why = null, t = line;
+      if (!line) { keep.push(raw); who.push(cur); per.push({ drop: false, text: raw, who: null }); return; }
+      var inner = null, m;
+      if ((m = /^\[(.*)\]$/.exec(line))) inner = m[1].trim();               // [anything]: never sung
+      else if ((m = /^\((.*)\)$/.exec(line)) && new RegExp('^(?:' + SECTION + '|repeat|x\\s*\\d|\\d\\s*x|×\\s*\\d)', 'i').test(m[1].trim())) inner = m[1].trim();
+      else if ((m = /^\{(.*)\}$/.exec(line))) inner = m[1].trim();
+      if (inner != null) {
+        why = 'heading or note'; var h = HEAD.exec(inner);
+        if (h) cur = h[1] ? singersOf(h[1]) : null; else if (/^[^:]{1,40}:\s*$/.test(inner)) cur = singersOf(inner.replace(/:\s*$/, '')); else if (!/\d/.test(inner) && inner.split(/\s+/).length <= 3 && /^\p{Lu}/u.test(inner)) cur = singersOf(inner);
+      } else if ((m = HEAD.exec(line.replace(/[:.]+$/, ':').replace(/:$/, ''))) && line.split(/\s+/).length <= 6 && (/[:]$/.test(line) || /\d/.test(line) || !/[a-z]{3,}\s+[a-z]{3,}\s+[a-z]{3,}/i.test(line))) {
+        why = 'heading'; cur = m[1] ? singersOf(m[1]) : null;
+      } else if (/^(?:repeat(?:\s+(?:chorus|refrain|hook|x\s*\d|\d\s*x))?|\(?x\s*\d+\)?|\(?\d+\s*x\)?)$/i.test(line)) why = 'repeat note';
+      else if (/^(?:(?:lyrics|music|words|song)\s+(?:and\s+music\s+)?(?:written|composed|by)|written by|composed by|produced by|arranged by|lyrics (?:provided|licensed) by|source:|translation:|transcribed by)\b/i.test(line)) why = 'credits';
+      else if (/^(?:you might also like|see .* live|get tickets as low as|\d+\s*contributors?|translations?|embed|\d*\s*embed|lyrics|.+ lyrics)$/i.test(line) && (idx === 0 || !/[,.!?]/.test(line))) why = 'website leftover';
+      else if (/^\d+\s*$/.test(line)) why = 'number';
+      if (why) { removed.push({ line: line, why: why, at: idx }); per.push({ drop: true }); return; }
+      // notes at the end of a sung line: "Hey Jude (x2)", "...Embed"
+      t = raw.replace(/\s*[\[(](?:x\s*\d+|\d+\s*x|×\s*\d+|repeat)[\])]\s*$/i, '').replace(/(\S)\d*Embed$/, '$1');
+      keep.push(t); who.push(cur); per.push({ drop: false, text: t, who: cur === 'both' ? 2 : cur });
+    });
+    // drop blank lines left at the start and end, and doubled blank lines
+    var K = [], Wh = [];
+    keep.forEach(function (l, i) { if (!l.trim() && (!K.length || !K[K.length - 1].trim())) return; K.push(l); Wh.push(who[i]); });
+    while (K.length && !K[K.length - 1].trim()) { K.pop(); Wh.pop(); }
+    return { text: K.join('\n'), removed: removed, who: names.length ? Wh.map(function (w) { return w === 'both' ? 2 : w; }) : null, names: names, per: per };
+  }
+  /* How much of each lyric line can be heard in a transcript of the song: the share of its words that turn up
+     (same word, or one letter off for longer words) in a stretch of the transcript about the line's length.
+     Lines that aren't sung at all (notes, headings, credits, another song's words) score near 0. */
+  var HEARD_STOP = {}; ('the and you for are but not was all his her its our out who what when where why how this that with from have has had they them then than will would can could just like your yours yeah ooh ohh nah' +
+    ' der die das und ich du ein eine nicht mit dem den des ist sie wir' + ' que los las una por con para del mas pero' + ' les des une est pas pour que qui dans sur avec mais').split(' ').forEach(function (w) { HEARD_STOP[w] = 1; });
+  var ALLW = false;
+  // allw: count every word; otherwise only the meaningful ones
+  function lyricsHeard(texts, words, allw) { ALLW = !!allw;
+    var norm = function (w) { return String(w).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}']+/gu, '').replace(/^'+|'+$/g, ''); };
+    var T = (words || []).map(function (x) { return norm(x.w); }).filter(Boolean);
+    var near = function (a, b) {
+      if (a === b) return true;
+      if (a.length < 4 || Math.abs(a.length - b.length) > 1) return false;
+      var i = 0, j = 0, d = 0;
+      while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
+      return d + (a.length - i) + (b.length - j) <= 1;
+    };
+    return texts.map(function (line) {
+      var W0 = String(line).split(/\s+/).map(norm).filter(Boolean);
+      if (!W0.length || !T.length) return null;
+      // little words turn up everywhere, so only the others count (unless the line has nothing else)
+      var W = W0.filter(function (w) { return w.length > 2 && !HEARD_STOP[w]; });
+      if (W.length < 2 || ALLW) W = W0;
+      var span = Math.max(4, W0.length * 2), best = 0;
+      for (var s = 0; s < T.length; s += Math.max(1, W0.length >> 1)) {
+        var seg = T.slice(Math.max(0, s - 2), s + span), hit = 0;
+        for (var k = 0; k < W.length; k++) for (var m = 0; m < seg.length; m++) if (near(W[k], seg[m])) { hit++; break; }
+        if (hit > best) best = hit;
+        if (best === W.length) break;
+      }
+      return best / W.length;
+    });
+  }
   /* Choruses are sung several times but misheard differently each time: compare the repeats and let the
      most common word win at each place. Only same-length word swaps, so the word timings still fit. */
   function chorusVote(texts, minSim) {
@@ -621,6 +696,6 @@
     return out;
   }
 
-  var api = { ctcLines: ctcLines, ctcAlign: ctcAlign, chorusVote: chorusVote, vocalEnvelope16: vocalEnvelope16, suspiciousGaps: suspiciousGaps, chainAlign: chainAlign, parseLRC: parseLRC, wordsToLines: wordsToLines, lrcBreaks: lrcBreaks, matchLines: matchLines, forceGroups: forceGroups, fill: fill, guessLanguage: guessLanguage, align: align, syllables: syllables, lineAnchors: lineAnchors, matchWords: matchWords };
+  var api = { ctcLines: ctcLines, ctcAlign: ctcAlign, chorusVote: chorusVote, vocalEnvelope16: vocalEnvelope16, suspiciousGaps: suspiciousGaps, chainAlign: chainAlign, parseLRC: parseLRC, wordsToLines: wordsToLines, lyricsHeard: lyricsHeard, lyricNotes: lyricNotes, lrcBreaks: lrcBreaks, matchLines: matchLines, forceGroups: forceGroups, fill: fill, guessLanguage: guessLanguage, align: align, syllables: syllables, lineAnchors: lineAnchors, matchWords: matchWords };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.KAlign = api;
 })(this);

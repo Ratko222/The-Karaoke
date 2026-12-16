@@ -18,8 +18,10 @@ const say=(t,el='#msg')=>{$(el).textContent=t};
 
 /* ---------- look: fonts and backgrounds ---------- */
 const FONTS=[['Baloo 2',800,0],['Rubik',800,1],['Montserrat',800,1],['Unbounded',700,1],['Oswald',700,1],['Russo One',400,1],['Rubik Mono One',400,1],['Comfortaa',700,1],['Lobster',400,1],['Pacifico',400,1],['Caveat',700,1],['Marck Script',400,1],['Amatic SC',700,1],['Playfair Display',800,1],['Yeseva One',400,1],['Press Start 2P',400,1],['Ruslan Display',400,1],['Neucha',400,1],['Bebas Neue',400,0],['Bungee',400,0],['Permanent Marker',400,0],['Monoton',400,0],['Righteous',400,0],['Fredoka',700,0]];
+const PAC_THUMB='data:image/jpeg;base64,/9j//gAQTGF2YzYwLjMxLjEwMgD/2wBDAAgMDA4MDhAQEBAQEBMSExQUFBMTExMUFBQVFRUZGRkVFRUUFBUVGBgZGRscGxoaGRocHB4eHiQkIiIqKiszMz7/xACeAAACAwEBAQAAAAAAAAAAAAAGBQQHAwIBAAEBAAMBAQEAAAAAAAAAAAAABAIGBQMBABAAAgECBAIHBQcEAwEBAAAAAgERAwASITEEBUGBMlEiYRNxwXKRgrGh0UIjFDNSBuFiNMLw8WNDEQACAQMDAQUFCAIDAQAAAAACAREhAwAxEkEEYVETcSJCkYEFMrHR4aHBFDNS8fBDJJJy/8AAEQgASACAAwEiAAIRAAMRAP/aAAwDAQACEQMRAD8AoxK5NLJq/hBu9xB3tisWItQ8fDmla+pReLJau2VDvCrJdpQBEFSrGFFpDcx4JPJZfS27ZU5uGCuBLpHOcIP0VGikOBmCJnCzbbyl55KMtL4OkG5A2QjiACLEKSmFoSWXo+h3YH6ij5j29WiDkyEhrAk3A5ZvvhpiWUuxfilKltKSGklT81wZyTyTTyTbaSb+yxdN8wG5/wBc7O269xCSWgpz6nNXHdmfctEnuT9NPjK4XdlYkMF0X6hl3Kq02FUxeo5fc+lZ3vRFYlN6ojODaxvtuHh5aOriU5ilEkunRdjz9Le0qW2dA9vhdKWmJssSlRkXcTUxrne9QCqVBp00yZRhSWqjL7Lb7nglSlt6dSmTrEWRgoUeIaNx43J3bFrYiubSPTuX/wBfjmn+3sCIoie4knKdFP8AvOCm72Z06XdgheWIWmvirF/KeJDzbizqiO6pElTp1cUaYSjDP4vD1vPeUQp1xJik2KnBLBk9WM8rYjVy5t3CTj2Xou1cZi3hEIY3AuCWjFzp5UxPhQD4CvpY7rZHvO5Tj+Ti0EW67VpLjBPPhWq7VeXE1+Rtfm+Ft9rS81x4RPJdpPwFZu1HFKg1TWDqD3A90Vk+nWx9R/CS7P1Wc19SxnwUtqLLzsOJ5DiQtQ9et3Z015TFklfhtLcP8sUOEZxUxkCz0jFkXPKcrrUG1brZ72ttpdMoxKHzTV1fwjZbxuENI2uGD/KVloAltjR9/HxWPKA7UP8A9WXiga+GJjZdsRx1KW4ap+WFRYKZF+5g0UrRIs9Hic5RY5salKs3jo0ISWtPJZpS4hwk5cRkralQ4cFSmX5BoSkhqEyDJpyobQdmqyeth+YdZdsIbQnsI/8AkQboCsqIhN6TLpinv2eraQxont1p54Q8f34bqttWImGASMkQw0eIdGsihLJqwPiiqea8bbWeGW3lPj9LMi2QV67ryKROm/LpjALDE5kTLC4mEs27W8Wq0SZ41ibNwxaWaEEUdP2p3P5f8xC6VmwEXH4RlcIRYwW6iSfZhPC8MdGlMVie/VZXtSomKZuCpjCcN4h/Csua0Xhe2ypDumREapocMTDzJxEX35YmbQpw1+KPZfi4XvdviMRaWFqZUoXzhOU/HldguSO3+pP6XRzgio8Lharp0xeOrt+73VmWFxiFp8tH9bkMt7VqrEZNC0dQZQwhyzgV26WNcM4dWNjU7zn17Yz7buHANCnTpsEVQoxwlja5C3r4tWa6aQCLACMp2TDYLlvszqV/dZMCXssRLlTSPuyCsdMxqUiYGl0NdhLmrlkNDiApVAVOoT6w5gy7GtRfj9tx20mQPusNU8mlylOGr8GoO1TqOfNqp+WH8RS67XIi5WO8l6TBtXG4Fi4b/BZQ/lhX7N2509ytm3V7vZfEdpcLK247QqUKqHC8OcPk3z+FiYt/+2+4jVOvVJnMzznK0V2YUdNxSUKY0mMsC0ycVbCHl08k+uXM/DwHw587T7jqr19ly3cWv1V6+y/bv8ZeWQWqzgKXmDiFpZvuwT59qn7VeohBRcemCSTw422WXpm9M7cbWh51QRHJOClucI54m/SHN4APScsoDMYQ7Km6VNnzNNLwDNE/m6q+bsvemfkmiTYjKxCJMRJTLAo0As0WUTnc3CvdFRP+IrJL1+pO+2qVQEYAIpymlpK+9PPtabvU8ICFWyXqPn+j9lff55h3L164Z9WCRWbD8NA5i4LoX+eHjDyxw/kecI/xpG0h8MLE8L9IT1Vj+7E2sKHChSgXOST5TnLebb1zm2R+SFOl3TXcScEokWxfWEnqpiYvUSRpYMVUdHTJ94fFPl7yhciVis2xsSa6cB3fUYRLryst+23etiQNLcKamlHWJnbPuWDe3W2EsVSqwajPC8KjtbeefZZuG+rV6ZA9smOlOs0NM9NULgo96x+ns6Zb2dQpAJsJTXmk3EtZPDE5ZTZPaStDe+qWlpMp1+zMchmU+HkMa57PCXm/p3GGTpiwnsHAJIS8cnckd29zhwjTLC28YVGLKdW8cl037XVLyiGqmWNZAPWfjLyGP5dulptpuR2RC1Q83D1lUNZxpDSz7XKXpZP2qTMrfiMo1VZfc21mZeu27b2kYrsecP8AqFVdxi3lTamFPugNJH5jw6KqeREp1UQ7sLa8T4UYIqlLFUOsNBkdESIqhL8OpIFpyi6xL9KVfzlw/aLv44mozmZmXUwuHnhjC7O9tveGFQEt4W2dSnVdcEFOpQJH2lTTzP4p3kXOnu24ZC1OnK8qaZyG9auTtY974ntrrgt/VG0p0NyTppLtXZz+l1tzuweM7h76a6UIiJtc0+SfyxYCSad2zp93g292sV+Hf24dNOY0nPEpeeVxa7GFGfe0+Ppeha56IWWsf9nS4JEmslGenK4XjdVoslmlKGo72rhipfjlK+tmfDKUAVSOwB7YTxF8XHxsW2u3Kt3RUtlp4f253YFJIQCmLiIU+sSfS5folebYFMk3oK3PyXGbXVG7PTuPruwALlt0/LFe/rMACmnr3i/4+19N87CsymnObhj7y5dKbXq1aDd1lVqkSyT0XYlkl0K/Noa80ZxRm+6WF5aZw7RuZOeW/wA5/TEAA27aseyh2Pt73764c4fMpkPPrj8O8ulQ/VPtscMmLecQm/hy6bKMc4agZT3tZh/in5s/QlarfBQGKipE8X/0fdLmkkvh/i1bG6Jqm6vkS+pfqsz+kukG/pTfqtP0doce77M84fvBp12BtJVBSxTkjTcJ+9OvpZslLi6rRUlpSfTUJ2U8Prn/AJiCiF5tR58hUv8AsriyaluuMItW/N493pNmxGG0kPq9bQ1jW2qYHBE8PfKGHe/gOYpdrcvLW2mNM2TziSfi1n9bCq9YSLMG4mPzDyl+t/bWkh7lWtNxV+MZXrKV87l5pOSgfJZNfEqreZJrsaTXwai2G33A1u7FMT8BQYvDupKexuxWafKnHzlfYGIvqN/OV9dvYk1o1qn7sQdtEmow1hC3lKLIk+cdvY122sr7Aakulr/B9bo5F0Z+FxKHE4gajxqIn8S6XM+jt8LCoCIXiT9nxhr/AMv1FXgSf/gn28p5isLlnRyK45Xl34AVqTpnDTzFp9uvK1ZQoSmJ58+i7J3G3HdC086kNAXN/wCJdr7H0O68rUipFhajP77Ncq3SHjLV1XFlncJ4Zs6e2CvU3BMyiREcUi1mk8SjJ58/FXpxN7SgPmbeqTTEpp1IRI3ksME3ghsocxhWed8bD/So+ljnFPb7Lr1si3v1FWjU0a7stLtDduJn6vDciuFGChLE71ppg5X23xe43qislzOGfDG66dLGAvrJkm1DyLJOZ0a923u+2NOjtTQ7gKxZFKTwqFGrwtPwiNLGuEfvfKXssl3P+vV9P+SvhcM11FsUT2tpxxLphrgD4wnHqhKeYwACkZlCh+if33ZXDeFGdNhnjmeq409Z59bq+thGz/eD3l9bvPhf+x8l9utuFZEdjiXrrpnl5LbHDmcr/iWwrcOBuow74sRhspzU6pcrrM0TfL4f3u8v6v8A2qHqV0iWtt6QndsoyckTcvTSnHlgrdsbYJDRVyJBeHwf33xJrs+H973d5O2Me1+/PnkbDFkfDNy6dRB+E2k17fVWgdztl/sUvfH63wYpYW4qZbocL2e2FVjrnXqt4ip4GK9ERaYddWp5XVHHfK8/8o05zKNE5fPTTWMruTcdX43Q+/8A3C9X9br/AE7I95ERN6a9uQJCJCkKXOf/2Q==';
 const BGS=[
  ['spot','Spotlight','radial-gradient(circle at 50% 55%,#7a2a6e,#1a0c30 70%)'],
+ ['pacifica','Pacifica',`center/cover url(${PAC_THUMB})`],
  ['synth','Synthwave','linear-gradient(#2a0845 0 45%,#ff6f61 55%,#12002a 56%)'],
  ['stars','Starfield','radial-gradient(circle at 30% 40%,#fff 1px,transparent 2px) 0 0/22px 22px,#05060f'],
  ['aurora','Aurora','linear-gradient(160deg,#031424,#0d6e5a 45%,#5b2a86 75%,#031424)'],
@@ -35,13 +37,13 @@ const BGS=[
  ['solid','Solid colour','#2a1150'],
  ['custom','Your file','repeating-conic-gradient(#8884 0 25%,transparent 0 50%) 0 0/16px 16px']
 ];
-const look={font:'Baloo 2',size:78,fx:'outline',pos:'mid',caps:'as',bg:'spot',fill:'#ff3d8b',ink:'#ffffff',bgc:'#2a1150',dim:25,speed:100,reveal:'after',style:'lyrics',mode:'lyrics',v:2,accurate:false,vol:1};
+const look={font:'Baloo 2',size:78,fx:'outline',pos:'mid',caps:'first',guide:0,bg:'spot',fill:'#ff3d8b',ink:'#ffffff',bgc:'#2a1150',dim:25,speed:100,reveal:'after',style:'lyrics',mode:'lyrics',v:3,accurate:false,vol:1};
 const fontW=()=>(FONTS.find(f=>f[0]===look.font)||FONTS[0])[1];
 const fontStr=s=>`${fontW()} ${s}px "${look.font}", system-ui, sans-serif`;
 function renderLook(){
   $('#fonts').innerHTML=FONTS.map(([n,w,c])=>`<button class="fontb" data-f="${esc(n)}" aria-pressed="${n===look.font}" style="font-family:'${n}',system-ui;font-weight:${w}">${esc(n.length>14?n.split(' ')[0]:n)}${c?'<small>Кир</small>':''}</button>`).join('');
   $('#bgs').innerHTML=BGS.map(([id,n,css])=>`<button class="bgb" data-b="${id}" aria-pressed="${id===look.bg}"><i style="background:${id==='solid'?look.bgc:css}"></i>${esc(n)}</button>`).join('');
-  $('#size').value=look.size;$('#fx').value=look.fx;$('#pos').value=look.pos;$('#case').value=look.caps;$('#cFill').value=look.fill;$('#cInk').value=look.ink;$('#cBg').value=look.bgc;$('#dim').value=look.dim;$('#speed').value=look.speed;$('#reveal').value=look.reveal;$('#vol').value=Math.round((look.vol??1)*100);$('#accurate').checked=!!look.accurate;$('#useGpu').checked=look.gpu!==false;$('#beatPulse').checked=look.beat!==false;$('#pitchLine').checked=!!look.pitch;$('#cFill2').value=look.fill2||'#3de0ff';$('#cFill3').value=look.fill3||'#ffd23d';$('#s1Name').value=look.s1||'';$('#s2Name').value=look.s2||'';$('#showNames').checked=look.names!==false;document.querySelectorAll('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===look.mode));document.querySelectorAll('#styleSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===look.style));
+  $('#size').value=look.size;$('#fx').value=look.fx;$('#pos').value=look.pos;$('#case').value=look.caps;$('#singerRow').hidden=look.mode!=='karaoke';$('#singerVol').value=look.guide||0;singerLabel();$('#cFill').value=look.fill;$('#cInk').value=look.ink;$('#cBg').value=look.bgc;$('#dim').value=look.dim;$('#speed').value=look.speed;$('#reveal').value=look.reveal;$('#vol').value=Math.round((look.vol??1)*100);$('#accurate').checked=!!look.accurate;$('#useGpu').checked=look.gpu!==false;$('#beatPulse').checked=look.beat!==false;$('#pitchLine').checked=!!look.pitch;$('#beatBg').checked=look.beatBg!==false;$('#titleCard').checked=look.card!==false;$('#checkLyrAuto').checked=look.checkLyr!==false;$('#cFill2').value=look.fill2||'#3de0ff';$('#cFill3').value=look.fill3||'#ffd23d';$('#s1Name').value=look.s1||'';$('#s2Name').value=look.s2||'';$('#showNames').checked=look.names!==false;document.querySelectorAll('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===look.mode));document.querySelectorAll('#styleSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===look.style));
 }
 $('#fonts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;look.font=b.dataset.f;try{document.fonts.load(fontStr(60))}catch(_){}renderLook();save()});
 $('#bgs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.b==='custom'&&!bgImg&&!bgVid){$('#fBg').click();return}look.bg=b.dataset.b;renderLook();save()});
@@ -58,6 +60,10 @@ $('#vol').addEventListener('input',e=>{setVol(+e.target.value/100);save()});
 $('#volIcon').addEventListener('click',()=>{const v=look.vol>0?0:1;$('#vol').value=v*100;setVol(v);save()});
 $('#accurate').addEventListener('change',e=>{look.accurate=e.target.checked;save()});
 $('#beatPulse').addEventListener('change',e=>{look.beat=e.target.checked;save()});
+$('#beatBg').addEventListener('change',e=>{look.beatBg=e.target.checked;save()});
+$('#titleCard').addEventListener('change',e=>{look.card=e.target.checked;save()});
+$('#checkLyrAuto').addEventListener('change',e=>{look.checkLyr=e.target.checked;save()});
+$('#checkLyr').addEventListener('click',()=>checkHeard(true));
 $('#pitchLine').addEventListener('change',e=>{look.pitch=e.target.checked;save();if(look.pitch)computePitch()});
 $('#micBtn').addEventListener('click',toggleMic);
 $('#useGpu').addEventListener('change',e=>{look.gpu=e.target.checked;save();if(asrWorker){asrWorker.terminate();asrWorker=null;Object.keys(asrSent).forEach(k=>delete asrSent[k])}});
@@ -65,7 +71,7 @@ $('#modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if
 async function setMode(m){
   look.mode=m;look.style=m==='karaoke'?'karaoke':'lyrics';renderLook();save();
   if(!origUrl){say(m==='karaoke'?'Karaoke mode: the vocals will be removed when you load a song.':'Lyric video mode: the song keeps its vocals.');return}
-  if(m==='karaoke'){if(!stems){if(sepBusy)return;const ok=await runSeparation();if(!ok)return}setSeg('inst');applyMode();timeWords()}
+  if(m==='karaoke'){if(!stems){if(sepBusy)return;const ok=await runSeparation();if(!ok)return}setSeg(look.guide>0?'guide':'inst');applyMode();timeWords()}
   else{setSeg('orig');applyMode()}
 }
 $('#styleSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;look.style=b.dataset.s;renderLook();save();if(look.style==='karaoke')timeWords()});
@@ -80,6 +86,32 @@ function grad(stops,y0=0,y1=H){const g=cx.createLinearGradient(0,y0,0,y1);stops.
 function rrect(x,y,w,h,r){cx.beginPath();if(cx.roundRect)cx.roundRect(x,y,w,h,r);else cx.rect(x,y,w,h)}
 function cover(src,sw,sh){const r=Math.max(W/sw,H/sh),w=sw*r,h=sh*r;cx.drawImage(src,(W-w)/2,(H-h)/2,w,h)}
 function level(){if(!an)return 0;an.getByteTimeDomainData(anBuf);let s=0;for(let i=0;i<anBuf.length;i++){const v=(anBuf[i]-128)/128;s+=v*v}return Math.min(1,Math.sqrt(s/anBuf.length)*3)}
+/* ---------- backgrounds move with the song's beat ---------- */
+// beats since the first one, as a fraction between beats (before the first and after the last, the nearest gap continues)
+function beatClock(t){
+  const b=beatInfo.beats,n=b.length,k=lastBeatBefore(b,t);
+  if(k<0)return (t-b[0])/(b[1]-b[0]);
+  if(k>=n-1)return n-1+(t-b[n-1])/(b[n-1]-b[n-2]);
+  return k+(t-b[k])/(b[k+1]-b[k]);
+}
+const beatsOn=()=>!!(beatInfo&&beatInfo.beats.length>8&&look.beatBg!==false&&(!au.paused||recording));
+// a looping dance video: one of its moves (period seconds apart, the first at phase) lands on every 1, 2 or 4 beats of the song
+function syncVideo(v,period,phase){
+  if(!v.duration||v.readyState<2)return;
+  const playing=!au.paused||!!recording;
+  if(!beatsOn()){v.playbackRate=1;if(playing||au.paused&&v.paused)v.play().catch(()=>{});return}
+  const t=au.currentTime,b=beatInfo.beats,k=Math.max(1,Math.min(b.length-1,lastBeatBefore(b,t)+1)),iv=b[k]-b[k-1];
+  let m=1;for(const c of [1,2,4])if(Math.abs(Math.log(period/(c*iv)))<Math.abs(Math.log(period/(m*iv))))m=c; // closest to the video's own speed
+  const rate=Math.min(3,Math.max(.33,period/(m*iv)));
+  const want=(((beatClock(t)/m)*period+phase)%v.duration+v.duration)%v.duration;
+  let err=want-v.currentTime;if(err>v.duration/2)err-=v.duration;if(err<-v.duration/2)err+=v.duration;
+  if(Math.abs(err)>.25){v.currentTime=want;v.playbackRate=rate}else v.playbackRate=Math.min(4,Math.max(.25,rate*(1+err*1.5)));
+  if(v.paused)v.play().catch(()=>{});
+}
+// Pacifica: the band animation, loaded the first time it's picked
+const pacV=document.createElement('video');pacV.muted=true;pacV.loop=true;pacV.playsInline=true;pacV.preload='auto';
+let pacSrc=null;const pacSmall=document.createElement('canvas');pacSmall.width=64;pacSmall.height=36;
+function pacUrl(){return window.KM_PACIFICA||(window.KM_ONLINE?'pacifica.mp4':HOST.pacifica)}
 const BG={
  spot(t,lv){cx.fillStyle=grad(['#24103f','#0c0618']);cx.fillRect(0,0,W,H);const r=cx.createRadialGradient(W/2,H*.48,20,W/2,H*.48,W*(.5+lv*.15));r.addColorStop(0,`rgba(255,61,139,${.2+lv*.25})`);r.addColorStop(1,'rgba(255,61,139,0)');cx.fillStyle=r;cx.fillRect(0,0,W,H)},
  synth(t,lv){const hz=H*.58;cx.fillStyle=grad(['#16023a','#5b1386','#ff6f61'],0,hz);cx.fillRect(0,0,W,hz);
@@ -88,7 +120,7 @@ const BG={
   cx.fillStyle='#12002a';cx.fillRect(0,hz,W,H-hz);cx.strokeStyle='#ff3df5';cx.lineWidth=2;cx.shadowColor='#ff3df5';cx.shadowBlur=10;
   for(let i=-14;i<=14;i++){cx.beginPath();cx.moveTo(W/2+i*10,hz);cx.lineTo(W/2+i*150,H);cx.stroke()}
   const fr=(t*.6)%1;for(let i=0;i<12;i++){const p=(i+fr)/12,y=hz+(H-hz)*p*p;cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}cx.shadowBlur=0},
- stars(t,lv){cx.fillStyle='#04050d';cx.fillRect(0,0,W,H);for(const s of STARS){s.z-=0.0025*(1+lv*3)*(look.speed/100);if(s.z<=0.02){s.z=1;s.x=rnd()*2-1;s.y=rnd()*2-1}const x=W/2+s.x/s.z*W*.35,y=H/2+s.y/s.z*H*.45,r=Math.max(.5,(1-s.z)*3);cx.globalAlpha=Math.min(1,1.2-s.z);cx.fillStyle='#fff';cx.fillRect(x,y,r,r)}cx.globalAlpha=1},
+ stars(t,lv,dt){cx.fillStyle='#04050d';cx.fillRect(0,0,W,H);for(const s of STARS){s.z-=0.15*dt*(1+lv*3);if(s.z<=0.02){s.z=1;s.x=rnd()*2-1;s.y=rnd()*2-1}const x=W/2+s.x/s.z*W*.35,y=H/2+s.y/s.z*H*.45,r=Math.max(.5,(1-s.z)*3);cx.globalAlpha=Math.min(1,1.2-s.z);cx.fillStyle='#fff';cx.fillRect(x,y,r,r)}cx.globalAlpha=1},
  aurora(t,lv){cx.fillStyle=grad(['#020b16','#06243a','#031018']);cx.fillRect(0,0,W,H);cx.globalCompositeOperation='lighter';
   ['rgba(61,255,160,.35)','rgba(61,224,255,.28)','rgba(160,90,255,.28)'].forEach((c,k)=>{const g=cx.createLinearGradient(0,H*.15,0,H*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,c);g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.beginPath();cx.moveTo(0,H);for(let x=0;x<=W;x+=20){const y=H*(.32+k*.07)+Math.sin(x*.004+t*.35*(k+1))*70+Math.sin(x*.011-t*.5)*25;cx.lineTo(x,y)}cx.lineTo(W,H);cx.closePath();cx.fill()});
   cx.globalCompositeOperation='source-over'},
@@ -106,15 +138,42 @@ const BG={
  city(t,lv){cx.fillStyle=grad(['#0d1033','#2b1f5e','#6b2d6e']);cx.fillRect(0,0,W,H);cx.fillStyle='rgba(255,245,220,.9)';cx.beginPath();cx.arc(W*.18,H*.18,38,0,7);cx.fill();
   CITY.forEach((layer,l)=>{const shade=['#2a2450','#1a1638','#0b0a1c'][l];const off=(t*(4+l*6))%W;for(const b of layer){const x=((b.x-off)%W+W)%W-20;cx.fillStyle=shade;cx.fillRect(x,H-b.h,b.w,b.h);if(l===2){for(let wy=H-b.h+14;wy<H-10;wy+=22)for(let wx=x+8;wx<x+b.w-10;wx+=16){const h=(b.seed+wx*7+wy*13+Math.floor(t*.5)*((wx+wy)%5===0?1:0))%10;if(h<4){cx.fillStyle=h<1?'#ffd46b':'#ffb84d99';cx.fillRect(wx,wy,8,11)}}cx.fillStyle=shade}}})},
  wash(t,lv){const a=t*.2,g=cx.createLinearGradient(W/2+Math.cos(a)*W,H/2+Math.sin(a)*H,W/2-Math.cos(a)*W,H/2-Math.sin(a)*H);g.addColorStop(0,`hsl(${(t*12)%360},80%,55%)`);g.addColorStop(.5,look.bgc);g.addColorStop(1,`hsl(${(t*12+150)%360},80%,50%)`);cx.fillStyle=g;cx.fillRect(0,0,W,H)},
+ pacifica(t,lv){
+  if(!pacSrc){pacSrc=pacUrl();pacV.src=pacSrc;pacV.play().catch(()=>{})}
+  if(pacV.readyState<2){BG.spot(t,lv);return}
+  syncVideo(pacV,1,0);
+  // the whole band in view: a soft, dark copy fills the sides
+  const sw=pacV.videoWidth,sh=pacV.videoHeight;pacSmall.getContext('2d').drawImage(pacV,0,0,64,36);cx.imageSmoothingQuality='high';cx.drawImage(pacSmall,0,0,W,H);
+  cx.fillStyle='rgba(8,4,20,.45)';cx.fillRect(0,0,W,H);const r=Math.min(W/sw,H/sh),w=sw*r,h=sh*r;cx.drawImage(pacV,(W-w)/2,(H-h)/2,w,h)},
  solid(){cx.fillStyle=look.bgc;cx.fillRect(0,0,W,H)},
  custom(){if(bgVid&&bgv.readyState>=2)cover(bgv,bgv.videoWidth,bgv.videoHeight);else if(bgImg)cover(bgImg,bgImg.width,bgImg.height);else{cx.fillStyle=look.bgc;cx.fillRect(0,0,W,H)}}
 };
 
 /* ---------- lyrics state ---------- */
 function save(){try{localStorage.setItem('kmaker',JSON.stringify({lines,title:$('#title').value,look}))}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem('kmaker')||'null');if(!d)return;lines=d.lines||[];$('#title').value=d.title||'';if(d.look){if(!d.look.v){d.look.style='lyrics';d.look.mode='lyrics';d.look.v=2}Object.assign(look,d.look)}if(look.bg==='custom')look.bg='spot';$('#lyr').value=lines.map(l=>l.text).join('\n')}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem('kmaker')||'null');if(!d)return;lines=d.lines||[];$('#title').value=d.title||'';if(d.look){if(!d.look.v){d.look.style='lyrics';d.look.mode='lyrics';d.look.v=2}Object.assign(look,d.look)}if(look.bg==='custom')look.bg='spot';if(look.caps==='as'&&(look.v||2)<3){look.caps='first'}look.v=3;$('#lyr').value=lines.map(l=>l.text).join('\n')}catch(e){}}
 function fromText(txt){const arr=txt.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);lines=arr.map((t,i)=>({text:t,start:lines[i]?.start??null,end:lines[i]?.end??null,lock:!!lines[i]?.lock,who:lines[i]?.who,wo:lines[i]&&plain(lines[i].text)===plain(t)?lines[i].wo:undefined}));refresh()}
 const tagRe=/\[(\d+):(\d+(?:\.\d+)?)\]/g;
+/* Take out lines that aren't sung (headings like [Verse 1: Inés], notes, credits, website leftovers).
+   Headings that name two singers mark the duet. Shown in the Lyrics tab with an Undo. */
+let tidyUndo=null;
+function tidyLines(){
+  if(!lines.length)return 0;
+  const r=KAlign.lyricNotes(lines.map(l=>l.text).join('\n'));
+  const changed=r.per.some((p,i)=>!p.drop&&p.text.trim()!==lines[i].text);
+  if(!r.removed.length&&!changed)return 0;
+  tidyUndo={text:$('#lyr').value,lines:JSON.parse(JSON.stringify(lines)),s1:look.s1,s2:look.s2};
+  const duet=r.names.length>=2,out=[];
+  r.per.forEach((p,i)=>{if(p.drop)return;const l=lines[i],t=p.text.trim();if(!t)return;if(t!==l.text){l.text=t;delete l.wo}
+    if(duet&&p.who!=null&&p.who<3&&l.who==null)l.who=p.who;out.push(l)});
+  if(duet){look.s1=look.s1||r.names[0];look.s2=look.s2||r.names[1];$('#s1Name').value=look.s1;$('#s2Name').value=look.s2}
+  lines=out;$('#lyr').value=lines.map(l=>l.text).join('\n');TL=null;refresh();save();
+  const shown=r.removed.slice(0,4).map(x=>'“'+esc(x.line.length>40?x.line.slice(0,38)+'…':x.line)+'”').join(', ')+(r.removed.length>4?' and '+(r.removed.length-4)+' more':'');
+  lyrNote((r.removed.length?`Took out ${r.removed.length} line${r.removed.length>1?'s':''} that ${r.removed.length>1?'aren\'t':'isn\'t'} sung: ${shown}. `:'Took out notes like “(x2)” from the ends of lines. ')+
+    (duet?`Singers found: ${esc(r.names[0])} and ${esc(r.names[1])}, marked in their duet colours (Look tab). `:'')+'<a href="#" id="tidyUndoBtn">Undo</a>',true);
+  const u=$('#tidyUndoBtn');if(u)u.onclick=e=>{e.preventDefault();if(!tidyUndo)return;lines=tidyUndo.lines;look.s1=tidyUndo.s1;look.s2=tidyUndo.s2;$('#s1Name').value=look.s1||'';$('#s2Name').value=look.s2||'';$('#lyr').value=tidyUndo.text;tidyUndo=null;TL=null;refresh();save();lyrNote('Lyrics put back as they were.')};
+  return r.removed.length;
+}
 function importLRC(txt){
   // timed lines; an empty timed line marks where the previous one ends; <mm:ss> word tags give word timing
   const out=[];
@@ -124,6 +183,7 @@ function importLRC(txt){
   out.sort((a,b)=>a.start-b.start);lines=[];
   for(const l of out){if(l.text)lines.push(l);else if(lines.length&&lines[lines.length-1].end==null)lines[lines.length-1].end=l.start}
   $('#lyr').value=lines.map(l=>l.text).join('\n');refresh();say('Imported '+lines.length+' timed lines from LRC'+(lines.some(l=>l.wo)?', with word timing.':'.'));
+  tidyLines();
 }
 /* timeline: sorted line starts, rebuilt only when the lines change (not every frame) */
 let TL=null;
@@ -141,7 +201,7 @@ function refresh(){
   $('#lineCount').textContent=lines.length+(lines.length===1?' line':' lines')+' · '+lines.filter(l=>l.start!=null).length+' synced';
   const el=$('#list');
   if(!lines.length){el.innerHTML='<div class="empty">Your lyrics show up here with their times, once you press “Get lyrics & timing” or paste them in the Lyrics box.</div>';save();return}
-  el.innerHTML=lines.map((l,i)=>`<div class="li" data-i="${i}"><span class="n">${i+1}</span><button class="t${l.lock?' lock':''}" data-a="seek">${fmt(l.start)}</button><span class="tx">${segs(l.text).map(s=>s.h?`<mark>${esc(s.t)}</mark>`:esc(s.t)).join('')}</span><span class="nud"><button class="who" data-a="who" title="Who sings this line (press to change)" style="${whoStyle(l.who)}">${whoLabel(l.who)}</button><button data-a="hide" aria-pressed="${fullHidden(l.text)}">Hide</button><button data-a="m" aria-label="Earlier">−0.1</button><button data-a="p" aria-label="Later">+0.1</button><button data-a="now">Now</button></span></div>`).join('');
+  el.innerHTML=lines.map((l,i)=>`<div class="li" data-i="${i}"><span class="n">${i+1}</span><button class="t${l.lock?' lock':''}" data-a="seek">${fmt(l.start)}</button><span class="tx">${l.unheard?'<em class="unheard" title="This line couldn\'t be heard in the song">not heard?</em> ':''}${segs(l.text).map(s=>s.h?`<mark>${esc(s.t)}</mark>`:esc(s.t)).join('')}</span><span class="nud"><button class="who" data-a="who" title="Who sings this line (press to change)" style="${whoStyle(l.who)}">${whoLabel(l.who)}</button><button data-a="hide" aria-pressed="${fullHidden(l.text)}">Hide</button><button data-a="m" aria-label="Earlier">−0.1</button><button data-a="p" aria-label="Later">+0.1</button><button data-a="now">Now</button></span></div>`).join('');
   lastActive=-2;save();quizChanged();
 }
 function fullHidden(t){const s=segs(t);return s.length>0&&s.every(x=>x.h||!x.t.trim())&&s.some(x=>x.h)}
@@ -153,7 +213,8 @@ $('#list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(a==='now'){if(!au.src)return say('Load a song first.');l.start=+au.currentTime.toFixed(2);l.lock=true;refresh()}
   else if(l.start!=null){l.start=Math.max(0,+(l.start+(a==='p'?.1:-.1)).toFixed(2));l.lock=true;refresh()}});
 let inputT;
-$('#lyr').addEventListener('input',()=>{const v=$('#lyr').value;if(/^\s*\[\d+:\d+/m.test(v)){importLRC(v);return}clearTimeout(inputT);inputT=setTimeout(()=>fromText(v),250)});
+let pasted=false;$('#lyr').addEventListener('paste',()=>{pasted=true});
+$('#lyr').addEventListener('input',()=>{const v=$('#lyr').value;if(/^\s*\[\d+:\d+/m.test(v)){importLRC(v);return}clearTimeout(inputT);inputT=setTimeout(()=>{fromText(v);if(pasted){pasted=false;tidyLines()}},250)});
 $('#fLyr').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();if(/\[\d+:\d+/.test(t))importLRC(t);else{$('#lyr').value=t;fromText(t)}e.target.value=''});
 $('#title').addEventListener('input',save);
 
@@ -256,7 +317,7 @@ function applyMode(){
     for(let k=0;k<n;k++){const v=1-s[k];L[k]=stems.acc[0][k]+v*stems.voc[0][k];R[k]=stems.acc[1][k]+v*stems.voc[1][k]}
     if(quizUrl)URL.revokeObjectURL(quizUrl);quizUrl=wavUrl(L,R,sr);return swapSrc(quizUrl);
   }
-  const g=+$('#guide').value/100,L=new Float32Array(stems.acc[0].length),R=new Float32Array(L.length);
+  const g=(look.mode==='karaoke'&&look.guide>0?look.guide:+$('#guide').value)/100,L=new Float32Array(stems.acc[0].length),R=new Float32Array(L.length);
   for(let i=0;i<L.length;i++){L[i]=stems.acc[0][i]+g*stems.voc[0][i];R[i]=stems.acc[1][i]+g*stems.voc[1][i]}
   if(guideUrl)URL.revokeObjectURL(guideUrl);guideUrl=wavUrl(L,R,44100);swapSrc(guideUrl);
 }
@@ -267,7 +328,16 @@ document.querySelector('#vocSeg').addEventListener('click',async e=>{
   if(m!=='orig'&&!stems){if(sepBusy)return;const ok=await runSeparation();if(!ok)return}
   setSeg(m);applyMode();
 });
-$('#guide').addEventListener('change',()=>{if(vmode==='guide')applyMode()});
+$('#guide').addEventListener('change',()=>{look.guide=+$('#guide').value;$('#singerVol').value=look.guide;singerLabel();save();if(vmode==='guide')applyMode()});
+// karaoke with the singer kept quietly: 0 = vocals removed
+function singerLabel(){const v=+$('#singerVol').value;$('#singerVal').textContent=v?v+'%':'off'}
+$('#singerVol').addEventListener('input',singerLabel);
+$('#singerVol').addEventListener('change',async()=>{
+  look.guide=+$('#singerVol').value;$('#guide').value=look.guide||25;singerLabel();save();
+  if(look.mode!=='karaoke'||!origUrl||au===ytMedia)return;
+  if(!stems){if(sepBusy)return;const ok=await runSeparation();if(!ok)return}
+  setSeg(look.guide>0?'guide':'inst');applyMode();
+});
 let sepMirror=null,lastSepError='';
 function whyFailed(err){
   // turn the browser's message into what the person can do about it
@@ -505,7 +575,7 @@ document.addEventListener('keydown',e=>{
 
 
 /* ---------- model files: in the hosted version the page downloads them itself and hands them to the workers ---------- */
-const HOST={
+const HOST={pacifica:'/_blob/00e751188678f401b3305eb7d5bf554a',
   beat:'/_blob/facca5bcd7dd4184baee4c9412cbfc7a',spk:'/_blob/9fef4781d9b110c44968dada8cff6860',
   // weights stored as 16-bit numbers (results identical on the test songs, half the size)
   kim:{mb:31,parts:['/_blob/d6cecc4fd24557cfdfb40f131cc736f9','/_blob/d1c1d5db4e39a04fe70104c14541add5']},
@@ -636,6 +706,7 @@ function useLRCLIB(item,others){
   // lyrics and timing straight from LRCLIB; no Auto-sync. Keeps the person's own lyrics if they pasted some.
   const own=lines.length>0&&!lines.every(l=>l.fromLRCLIB);let added=0,relocked=0;
   if(own){
+    tidyLines();
     const lrc=KAlign.parseLRC(item.syncedLyrics);
     let texts=lines.map(l=>plain(l.text)),r=KAlign.matchLines(texts,lrc);
     if(!r.matched)return quickUI(null,'LRCLIB\'s timings don\'t match the lyrics you pasted. Clear the Lyrics box to use LRCLIB\'s lyrics instead, or press Auto-sync.');
@@ -652,6 +723,7 @@ function useLRCLIB(item,others){
   const dd=isFinite(au.duration)&&au!==ytMedia?item.duration-au.duration:0;
   quickUI(1,'Done: lyrics and timing from LRCLIB ('+item.artistName+' – '+item.trackName+', '+fmtS(item.duration)+'). '+(added?'Your lyrics skipped '+added+' sung line'+(added>1?'s':'')+', so they were added from LRCLIB. ':'')+(relocked?(relocked>1?relocked+' lines you had timed by hand now use':'The line you had timed by hand now uses')+' LRCLIB\'s timing too. ':'')+(au.src?'Press Play.':'Now choose the audio file to play it.')+(Math.abs(dd)>3?' That version is '+Math.abs(dd).toFixed(0)+' s '+(dd>0?'longer':'shorter')+' than your file, so lines may drift: press "Check timing against my file".':''));
   $('#fixBox').hidden=false;
+  setTimeout(()=>checkHeard(),800);
   if(look.style==='karaoke'&&au!==ytMedia&&au.src)setTimeout(timeWords,50); // karaoke needs every word timed, LRCLIB usually only has lines
   const box=$('#quickResults');
   box.innerHTML=(au===ytMedia?'':'<div class="row"><button id="checkBtn">Check timing against my file</button></div>')+(others.length?'<div class="small" style="margin-top:8px">Other versions:</div>'+others.map((x,i)=>`<div class="li" style="grid-template-columns:minmax(0,1fr) auto"><span class="tx">${esc(x.artistName)} – ${esc(x.trackName)} <span class="small">${fmtS(x.duration)}</span></span><span class="nud"><button data-k="${i}">Use</button></span></div>`).join(''):'');
@@ -827,7 +899,7 @@ function fillLyrics(item,others){
     (au.src?(item.syncedLyrics?'':'Press “Get lyrics & timing” to time them.'):'Choose the audio file, then press “Get lyrics & timing”.')+
     (lyrUndo?' <a href="#" id="lyrUndoBtn">Undo</a>':''),true);
   const u=$('#lyrUndoBtn');if(u)u.onclick=e=>{e.preventDefault();if(!lyrUndo)return;lines=lyrUndo.lines;$('#lyr').value=lyrUndo.text;lyrUndo=null;refresh();save();lyrNote('Your lyrics are back.')};
-  refresh();save();
+  refresh();save();tidyLines();
 }
 async function findLyrics(auto){
   const name=splitName(),box=$('#lyrResults');
@@ -900,6 +972,40 @@ function asrCallNow(msg,transfer,onMsg,ui){
     asrWorker.onerror=ev=>{ev.preventDefault&&ev.preventDefault();asrWorker.terminate();asrWorker=null;no(new Error('The speech model could not start in this browser.'))};
     asrWorker.postMessage(Object.assign({base:new URL('./',location.href).href,model:look.accurate?'small':'base',nogpu:look.gpu===false},msg),transfer||[]);
   });
+}
+/* Check the lyrics against the singing: transcribe the song (the full mix, which the speech model hears best)
+   and flag lines that can't be heard in it — probably not sung, or sung quite differently. Runs after the timing. */
+let heardJob=0,heardFor=null;
+async function checkHeard(manual){
+  if(!manual&&look.checkLyr===false)return;
+  if(!hasOwnAudio()||au===ytMedia||lines.length<3){if(manual)lyrNote('Checking the lyrics needs your own audio file and the lyrics.');return}
+  const key=origUrl+'|'+textsKey();if(heardFor===key&&!manual)return;heardFor=key;
+  const my=++heardJob,url0=origUrl,stale=()=>my!==heardJob||origUrl!==url0;
+  $('#checkLyr').disabled=true;
+  try{
+    while(sepBusy||wordsBusy||writeBusy||$('#autoBtn').disabled){await new Promise(r=>setTimeout(r,1000));if(stale())return}
+    lyrNote('Checking the lyrics against the singing…');
+    const audio=await mixdown16k(),model=window.KM_ONLINE&&look.gpu!==false?'turbo':'small';
+    if(!window.KM_ONLINE)await sendAsrFiles(model);
+    const lang=$('#lang').value==='auto'?undefined:$('#lang').value;
+    const words=await asrCall({type:'transcribe',model,audio,language:lang,win:28},[],d=>{if(!stale())lyrNote('Checking the lyrics against the singing… '+Math.round(d.p*100)+'%')},(p,t)=>{if(!stale())lyrNote(t)});
+    if(stale())return;
+    if(!words||words.length<10){lyrNote('The lyrics check couldn\'t make out enough words in the song to compare.');return}
+    // measured on 16 test songs: flags about 4 in 100 sung lines by mistake, catches about 4 in 5 lines that aren't sung
+    const tx=lines.map(l=>plain(l.text)),all=KAlign.lyricsHeard(tx,words,true),key=KAlign.lyricsHeard(tx,words,false);
+    lines.forEach((l,i)=>{l.unheard=all[i]!=null&&all[i]<0.4&&key[i]<0.25&&tx[i].split(/\s+/).filter(Boolean).length>=2;if(!l.unheard)delete l.unheard});
+    refresh();save();
+    const bad=lines.filter(l=>l.unheard);
+    if(!bad.length){lyrNote('Checked: every line can be heard in the song.');return}
+    lyrNote(`${bad.length} line${bad.length>1?'s':''} couldn't be heard in the song (marked “not heard?” in the list): `+bad.slice(0,3).map(l=>'“'+esc(l.text.length>40?l.text.slice(0,38)+'…':l.text)+'”').join(', ')+(bad.length>3?' …':'')+
+      `. They may not be sung, or be sung differently. <a href="#" id="dropUnheard">Remove ${bad.length>1?'them':'it'}</a> · <a href="#" id="keepUnheard">Keep</a>`,true);
+    $('#dropUnheard').onclick=e=>{e.preventDefault();tidyUndo={text:$('#lyr').value,lines:JSON.parse(JSON.stringify(lines)),s1:look.s1,s2:look.s2};
+      lines=lines.filter(l=>!l.unheard);$('#lyr').value=lines.map(l=>l.text).join('\n');TL=null;refresh();save();
+      lyrNote(`Removed ${bad.length} line${bad.length>1?'s':''}. <a href="#" id="tidyUndoBtn">Undo</a>`,true);
+      $('#tidyUndoBtn').onclick=e2=>{e2.preventDefault();if(!tidyUndo)return;lines=tidyUndo.lines;$('#lyr').value=tidyUndo.text;tidyUndo=null;TL=null;refresh();save();lyrNote('Lines put back.')}};
+    $('#keepUnheard').onclick=e=>{e.preventDefault();lines.forEach(l=>delete l.unheard);refresh();save();lyrNote('Kept all lines.')};
+  }catch(e){if(!stale())lyrNote('The lyrics check couldn\'t run: '+whyFailed(e))}
+  finally{$('#checkLyr').disabled=false}
 }
 function textsKey(){return lines.map(l=>plain(l.text)).join('\n')}
 /* ---------- word-by-word timing for karaoke: line times are known, so the speech model only places the words ---------- */
@@ -1106,6 +1212,7 @@ async function writeLyrics(){
 const TR_SOURCE='mix'; // what the speech model listens to when writing lyrics: 'mix' or 'voc' (set from the accuracy tests)
 $('#writeLyr').onclick=writeLyrics;
 async function autoSync(){
+  tidyLines(); // never time a heading as if it were sung
   if(au===ytMedia)return ytAutoSync();
   if(!origUrl)return say('Auto-sync needs your own audio file: choose it on the Song tab.');
   if(!lines.length)return say('Paste the lyrics in the Lyrics box first, or press “Get lyrics & timing”.');
@@ -1179,6 +1286,7 @@ async function autoSync(){
     const nFixed=fixed.filter(x=>x!=null).length;
     $('#autoInfo').textContent=info+(nFixed?` ${nFixed} line${nFixed>1?'s':''} you fixed stayed put.`:'')+' Play it through and fix any line that is off.';
     quickUI(1,'Done. '+$('#autoInfo').textContent);
+    setTimeout(()=>checkHeard(),800);
     $('#fixBox').hidden=false;
     say(usedReady?'Lyrics synced from ready-made timings. Press Play to check them.':'Lyrics synced. Press Play to check them.');
     au.currentTime=Math.max(0,(lines[0].start||0)-2);
@@ -1204,6 +1312,31 @@ $('#clearT').onclick=()=>{if(syncing)stopSync();lines.forEach(l=>{l.start=null;l
 
 /* ---------- stage drawing ---------- */
 const fitCache=new Map();
+/* The opening card: the song's name huge, the performer under it, until shortly before the first line. */
+function songParts(title){
+  if(pickedSong&&pickedSong.trackName&&title.includes(pickedSong.trackName))return {song:pickedSong.trackName,by:pickedSong.artistName||''};
+  const m=title.split(/\s+[–—-]\s+/);
+  return m.length>1?{by:m[0].trim(),song:m.slice(1).join(' – ').trim()}:{song:title,by:''};
+}
+function titleCard(title,t,first){
+  // fully shown until 3 s before the first line, gone 2 s before it; with a short intro, only before you press Play
+  let a=1;if(first!=null&&(!au.paused||t>0.05||recording)){a=first>=3?Math.max(0,Math.min(1,first-2-t)):(t<0.05?1:0)}
+  if(a<=0)return;
+  const {song,by}=songParts(title);cx.save();cx.globalAlpha=a;
+  const g=cx.createRadialGradient(W/2,H*.46,40,W/2,H*.46,W*.62);g.addColorStop(0,'rgba(8,4,20,.82)');g.addColorStop(1,'rgba(8,4,20,.35)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  const big=(text,max,min,y,color,glow)=>{let s=max;do{cx.font=fontStr(s);if(cx.measureText(text).width<=W*.86)break;s-=4}while(s>min);
+    const lines=[text];if(cx.measureText(text).width>W*.86){const ws=text.split(' '),h=Math.ceil(ws.length/2);lines.splice(0,1,ws.slice(0,h).join(' '),ws.slice(h).join(' '))}
+    cx.textBaseline='middle';const lh=s*1.02,y0=y-(lines.length-1)*lh/2;
+    lines.forEach((ln,i)=>{const w=cx.measureText(ln).width,x=(W-w)/2,yy=y0+i*lh;cx.shadowColor=glow;cx.shadowBlur=s*.35;cx.fillStyle=color;cx.fillText(ln,x,yy);cx.shadowBlur=0;
+      cx.lineWidth=Math.max(2,s*.035);cx.strokeStyle='rgba(0,0,0,.35)';cx.strokeText(ln,x,yy);cx.fillText(ln,x,yy)});
+    return lines.length*lh};
+  const songCase=look.caps==='up'?song.toUpperCase():look.caps==='first'?song.replace(/\p{L}/u,c=>c.toLocaleUpperCase()):song;
+  if(by){const h=big(songCase,170,60,H*.42,'#fff',look.fill);
+    const b=by.toUpperCase();cx.font=`700 ${Math.round(Math.min(64,Math.max(30,1100/Math.max(8,b.length))))}px Rubik,system-ui,sans-serif`;
+    const w=cx.measureText(b).width,y=H*.42+h/2+52;cx.fillStyle=look.fill;cx.shadowColor=look.fill;cx.shadowBlur=18;cx.fillText(b,(W-w)/2,y);cx.shadowBlur=0}
+  else big(songCase,170,60,H*.47,'#fff',look.fill);
+  cx.restore();
+}
 function fit(text,size){
   // shrink to fit the width; cached because the same lines are measured every frame
   const key=fontStr(size)+'|'+text,c=fitCache.get(key);
@@ -1272,9 +1405,13 @@ function updateWhoButtons(){document.querySelectorAll('#list .li button.who').fo
 ['#s1Name','#s2Name','#cFill','#cFill2','#cFill3'].forEach(s=>$(s).addEventListener('input',updateWhoButtons));
 $('#showNames').addEventListener('change',e=>{look.names=e.target.checked;save()});
 const logoImg=new Image();{const el=document.querySelector('svg.logo');if(el)logoImg.src='data:image/svg+xml,'+encodeURIComponent(el.outerHTML.replace(' class="logo" aria-hidden="true"',''))}
+const full0=sg=>sg.map(x=>x.t).join('');
 function lyricLine(raw,y,size,p,dim,reveal,alpha=1,who){
   const cap=t=>look.caps==='up'?t.toLocaleUpperCase():t;
   const sg=segs(raw).map(x=>({t:cap(x.t),h:x.h&&!reveal,ans:x.h&&reveal}));
+  // English lyrics typed in small letters: "i" on its own is "I" (only when the line looks English: in other languages "i" is often a word)
+  if(look.caps==='first'&&/\b(you|the|my|and|it's|i'm|don't|can't|i'll|i've|your|what|when|know|never|love|how|could|would|want|feel)\b/i.test(full0(sg)))sg.forEach(p=>{p.t=p.t.replace(/(^|[^\p{L}'’])i(?=$|[^\p{L}'’]|['’](?:m|ll|ve|d)\b)/gu,'$1I')});
+  if(look.caps==='first'){for(const p of sg){const m=/\p{L}/u.exec(p.t);if(m){p.t=p.t.slice(0,m.index)+p.t[m.index].toLocaleUpperCase()+p.t.slice(m.index+1);break}}}
   const full=sg.map(x=>x.t).join('');
   const [w,s]=fit(full,size),x=(W-w)/2;cx.font=fontStr(s);
   let pre='';const parts=sg.map(pt=>{const px=x+cx.measureText(pre).width;pre+=pt.t;return Object.assign(pt,{x:px,w:cx.measureText(pt.t).width})});
@@ -1353,17 +1490,21 @@ function answerBanner(t,Y,small){
   lyricLine(lines[best].text,y,small,0,false,true,Math.max(0,a));cx.globalAlpha=1;
 }
 const ui={clock:'',seek:-1,rec:-1,clockEl:$('#clock'),seekEl:$('#seek'),fixBox:$('#fixBox'),title:$('#title')};
+let beatLock=false,animOff=0;
 function draw(now){
-  const dt=Math.min(.1,(now-lastNow)/1000);lastNow=now;animT+=dt*look.speed/100;
-  const t=au.currentTime||0,lv=level();
-  (BG[look.bg]||BG.spot)(animT,lv,dt*look.speed/100);
+  const dt=Math.min(.1,(now-lastNow)/1000);lastNow=now;
+  const t=au.currentTime||0,lv=level(),a0=animT;
+  if(beatsOn()){const bc=beatClock(t)*.5*look.speed/100; // half a second per beat: the usual speed at 120 BPM
+    if(!beatLock){animOff=animT-bc;beatLock=true}animT=animOff+bc}
+  else{beatLock=false;animT+=dt*look.speed/100}
+  (BG[look.bg]||BG.spot)(animT,lv,Math.max(0,Math.min(.1,animT-a0)));
   if(look.dim>0){cx.fillStyle=`rgba(10,5,22,${look.dim/100})`;cx.fillRect(0,0,W,H)}
   const bp=beatPulse(t);
   if(bp>0.01){const g=cx.createRadialGradient(W/2,H/2,0,W/2,H/2,W*.75);g.addColorStop(0,look.fill+'00');g.addColorStop(1,look.fill+Math.round(Math.min(1,bp)*70).toString(16).padStart(2,'0'));cx.fillStyle=g;cx.fillRect(0,0,W,H)}
   const Y={mid:[.46,.63,.2],low:[.72,.86,.2],top:[.2,.34,.8]}[look.pos],size=look.size,small=Math.round(size*.64);
   const title=ui.title.value.trim();
   const tl=getTL(),firstStart=tl.starts.length?tl.starts[0]:null;
-  if(title&&(!au.src||firstStart==null||t<firstStart-0.5)){const [w]=fit(title,Math.round(size*.7));cx.textBaseline='middle';cx.fillStyle=look.fill;cx.fillText(title,(W-w)/2,H*Y[2])}
+  if(title&&look.card===false&&(!au.src||firstStart==null||t<firstStart-0.5)){const [w]=fit(title,Math.round(size*.7));cx.textBaseline='middle';cx.fillStyle=look.fill;cx.fillText(title,(W-w)/2,H*Y[2])}
   const pos=posAt(t),cur=pos>=0?tl.idx[pos]:-1;
   const active=cur>=0&&t<endOf(cur)?cur:-1,nxt=pos+1<tl.idx.length?[lines[tl.idx[pos+1]],tl.idx[pos+1]]:undefined;
   if(!tl.idx.length){
@@ -1386,6 +1527,7 @@ function draw(now){
   if(!ui.fixBox.hidden&&!au.paused&&!recording){const ft=fixTarget(t);if(ft>=0){const s='F fixes line '+(ft+1)+': '+plain(lines[ft].text);cx.font='500 20px Rubik,system-ui,sans-serif';cx.textBaseline='middle';const tw=Math.min(W-60,cx.measureText(s).width+28);cx.fillStyle='rgba(10,5,22,.6)';rrect(24,22,tw,38,10);cx.fill();cx.fillStyle='#ffe45c';cx.save();cx.beginPath();cx.rect(24,22,tw-14,38);cx.clip();cx.fillText(s,38,41);cx.restore()}}
   if(busyMsg){cx.fillStyle='rgba(10,5,22,.72)';cx.fillRect(0,H-96,W,90);cx.font='600 26px Rubik,system-ui,sans-serif';cx.textBaseline='middle';cx.fillStyle='#fff';cx.fillText(busyMsg.text,48,H-66);cx.fillStyle='rgba(255,255,255,.18)';cx.fillRect(48,H-36,W-96,10);cx.fillStyle=look.fill;cx.fillRect(48,H-36,(W-96)*busyMsg.p,10)}
   answerBanner(t,{mid:.84,low:.24,top:.6}[look.pos],small);
+  if(look.card!==false&&title&&tl.idx.length)titleCard(title,t,firstStart);
   drawPitch(t);
   if(isFinite(au.duration)&&au.duration>0){cx.fillStyle='rgba(255,255,255,.14)';cx.fillRect(0,H-6,W,6);cx.fillStyle=look.fill;cx.fillRect(0,H-6,W*t/au.duration,6)}
   if(active!==lastActive){lastActive=active;document.querySelectorAll('.li.on').forEach(x=>x.classList.remove('on'));const r=document.querySelector(`.li[data-i="${active}"]`);if(r)r.classList.add('on')}
