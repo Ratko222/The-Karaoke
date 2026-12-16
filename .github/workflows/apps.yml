@@ -20,6 +20,7 @@ jobs:
         with: { gradle-version: '8.9' }
       - name: Build the signed app
         working-directory: android
+        shell: bash
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -27,13 +28,24 @@ jobs:
           KEY_ALIAS: karaoke
           VERSION_CODE: ${{ github.run_number }}
         run: |
-          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          set -o pipefail
+          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"; SIGNED=1
+          else # no key stored yet: build with a throwaway key to check the build, but don't publish that app
+            keytool -genkeypair -keystore "$RUNNER_TEMP/release.jks" -alias karaoke -keyalg RSA -keysize 2048 -validity 1 -storepass tmp123 -keypass tmp123 -dname CN=test
+            export KEYSTORE_PASSWORD=tmp123 KEY_PASSWORD=tmp123; SIGNED=0
+            echo "::warning::No signing key in the repository secrets yet, so the Android app was only test-built and not published."
+          fi
           export KEYSTORE_PATH="$RUNNER_TEMP/release.jks"
           export VERSION_NAME="${GITHUB_REF_NAME#v}"; case "$VERSION_NAME" in [0-9]*) ;; *) VERSION_NAME=1.0.0;; esac
-          gradle assembleRelease --no-daemon
-          mkdir -p ../out && cp app/build/outputs/apk/release/app-release.apk ../out/Karaoke-Maker-android.apk
+          gradle assembleRelease --no-daemon 2>&1 | tee "$RUNNER_TEMP/build.log"
+          mkdir -p ../out
+          if [ "$SIGNED" = 1 ]; then cp app/build/outputs/apk/release/app-release.apk ../out/Karaoke-Maker-android.apk; fi
+      - name: Show what went wrong
+        if: failure()
+        shell: bash
+        run: grep -iE "error|fail|what went wrong|exception" "$RUNNER_TEMP/build.log" | head -40 | while IFS= read -r l; do echo "::error::$l"; done
       - uses: actions/upload-artifact@v4
-        with: { name: android, path: out/* }
+        with: { name: android, path: out/*, if-no-files-found: ignore }
   desktop:
     if: github.event_name != 'push' || startsWith(github.ref, 'refs/tags/') || contains(github.event.head_commit.message, '[build]')
     strategy:
@@ -47,13 +59,16 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: npm install -g terser@5
-      - run: python src/build_web.py desktop/app
       - name: Build the app
-        working-directory: desktop
-        run: |
-          npm install
-          npx electron-builder --publish never
+        shell: bash
         env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+        run: |
+          set -o pipefail
+          { python src/build_web.py desktop/app && cd desktop && npm install && npx electron-builder --publish never; } 2>&1 | tee "$RUNNER_TEMP/build.log"
+      - name: Show what went wrong
+        if: failure()
+        shell: bash
+        run: tail -40 "$RUNNER_TEMP/build.log" | while IFS= read -r l; do echo "::error::$l"; done
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-${{ matrix.os }}

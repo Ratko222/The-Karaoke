@@ -3,8 +3,8 @@ import sys
 sys.path.insert(0,__import__("os").path.dirname(__import__("os").path.abspath(__file__)))
 import os
 src=os.path.dirname(os.path.abspath(__file__))+'/'
-h=open(src+'index.html').read()
-sep=open(src+'sep.js').read(); asr=open(src+'asr.js').read(); al=open(src+'align.js').read(); app=open(src+'app.js').read()
+h=open(src+'index.html',encoding='utf-8').read()
+sep=open(src+'sep.js',encoding='utf-8').read(); asr=open(src+'asr.js',encoding='utf-8').read(); al=open(src+'align.js',encoding='utf-8').read(); app=open(src+'app.js',encoding='utf-8').read()
 import re as _re, minify
 strip=lambda c:_re.sub(r'/\*hosted\*/.*?/\*/hosted\*/','',c,flags=_re.S) # hosted-only code (saving and installing through the host)
 sep=minify.js(strip(sep));asr=minify.js(strip(asr),module=True);al=minify.js(strip(al));app=minify.js(strip(app))
@@ -29,5 +29,5 @@ if test:
     h=h.replace('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/','http://127.0.0.1:8766/').replace('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/','http://127.0.0.1:8768/')
 h=_re.sub(r'<script type="application/json" id="[^"]*manifest">.*?</script>\n?','',h) # only the hosted version needs it
 h=minify.page(h)
-open(sys.argv[1],'w').write(h)
+open(sys.argv[1],'w',encoding='utf-8').write(h)
 print('wrote',sys.argv[1],len(h))
