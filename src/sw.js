@@ -8,6 +8,6 @@ self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET'||u.origin!==location.origin)return; // everything from other sites goes straight to the network
   // the newest page when online, the saved one when offline
-  e.respondWith(fetch(e.request).then(r=>{if(r.ok){const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c))}return r})
+  e.respondWith(fetch(e.request).then(r=>{if(r.status===200&&!e.request.headers.has('range')){const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c))}return r})
     .catch(()=>caches.match(e.request).then(r=>r||caches.match('index.html'))));
 });
