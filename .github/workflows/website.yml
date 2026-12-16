@@ -1,5 +1,5 @@
 name: Website
-# Builds the installable website from src/ and publishes it on GitHub Pages (Settings > Pages > Source: GitHub Actions).
+# Builds the installable website from src/ and publishes it on GitHub Pages (needs Settings > Pages > Source: GitHub Actions).
 on:
   push:
     branches: [main]
