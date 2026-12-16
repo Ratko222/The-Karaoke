@@ -35,5 +35,16 @@ app.whenReady().then(async () => {
   win.webContents.setWindowOpenHandler(({ url }) => { if (!url.startsWith(home)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(home)) { e.preventDefault(); shell.openExternal(url); } });
   win.loadURL(home);
+  // self-test used by the build: load the app, check it started, and quit
+  if (process.env.KM_SMOKE) {
+    const errors = [];
+    win.webContents.on('console-message', (e, level, msg) => { if (level >= 3) errors.push(msg); });
+    win.webContents.once('did-finish-load', async () => {
+      await new Promise((r) => setTimeout(r, 4000));
+      const r = await win.webContents.executeJavaScript("({title: document.title, h1: document.querySelector('h1').textContent.trim(), net: document.querySelector('#net').textContent, stage: !!document.querySelector('canvas'), sw: !!navigator.serviceWorker})");
+      console.log('KM_SMOKE ' + JSON.stringify({ ...r, errors: errors.filter((m) => !/fonts\.g/.test(m)).slice(0, 5) }));
+      app.exit(r.title === 'Karaoke Maker' && r.stage ? 0 : 1);
+    });
+  }
 });
 app.on('window-all-closed', () => app.quit());

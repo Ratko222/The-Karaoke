@@ -66,6 +66,15 @@ jobs:
         run: |
           set -o pipefail
           { python src/build_web.py desktop/app && cd desktop && npm install && npx electron-builder --publish never; } 2>&1 | tee "$RUNNER_TEMP/build.log"
+      - name: Try the Linux app
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get install -y xvfb >/dev/null 2>&1 || true
+          cd desktop/dist && chmod +x *.AppImage && ./*.AppImage --appimage-extract >/dev/null
+          out=$(KM_SMOKE=1 xvfb-run -a ./squashfs-root/karaoke-maker --no-sandbox 2>&1 | grep KM_SMOKE || true)
+          echo "::notice::${out:-no answer from the app}"
+          echo "$out" | grep -q '"title":"Karaoke Maker"'
       - name: Show what went wrong
         if: failure()
         shell: bash
