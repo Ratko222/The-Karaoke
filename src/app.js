@@ -954,7 +954,13 @@ function downmix16k(){
 let asrWorker=null,forced=null,forcedKey='',forcedWords=null,forcedBreaks=null; // forcedBreaks: where ready-made timings say the singing pauses
 let asrQueue=Promise.resolve();
 function asrCall(msg,transfer,onMsg,ui){ // one request at a time: the worker answers them in order, and each needs its own replies
-  const run=()=>asrCallNow(msg,transfer,onMsg,ui);const p=asrQueue.then(run,run);asrQueue=p.catch(()=>{});return p;
+  const again=e=>{ // the graphics card disappeared: a fresh worker on the processor, once
+    if(asrNoGpu||(transfer&&transfer.length)||!/webgpu|gpu adapter|no available backend|device (was )?lost/i.test(e&&e.message||''))throw e;
+    asrNoGpu=true;try{asrWorker&&asrWorker.terminate()}catch(_){}asrWorker=null;for(const k in asrSent)delete asrSent[k];
+    (ui||autoUI)(.05,'The graphics card isn\'t available, so this runs on the processor (slower)…');
+    return (window.KM_ONLINE?Promise.resolve():msg.type==='ctc'?sendCtcFiles():msg.type==='spk'?sendSpkFiles(t=>(ui||autoUI)(.05,t)):sendAsrFiles(msg.model||(look.accurate?'small':'base'))).then(()=>asrCallNow(msg,transfer,onMsg,ui));
+  };
+  const run=()=>asrCallNow(msg,transfer,onMsg,ui).catch(again);const p=asrQueue.then(run,run);asrQueue=p.catch(()=>{});return p;
 }
 let gpuUsed=false;
 // if the speech worker goes quiet for this long (a stuck graphics card, or the worker ran out of memory and died
@@ -1129,6 +1135,75 @@ function setNet(ok){netOk=ok;netEl.classList.toggle('off',!ok);netEl.querySelect
 setNet(navigator.onLine);addEventListener('online',()=>setNet(true));addEventListener('offline',()=>setNet(false));
 // the browser's own flag can be wrong (connected to Wi-Fi without internet): a failed request also flips the badge
 {const f0=window.fetch.bind(window);window.fetch=(...a)=>f0(...a).then(r=>{if(!netOk)setNet(true);return r},e=>{if(e&&e.name==='TypeError'&&!navigator.onLine)setNet(false);throw e})}
+/* ---------- first launch: download every model up front (online edition, website and apps) ---------- */
+// The files each part loads, so they can be fetched ahead of time into the same storage the parts read from.
+const MODEL_MB={'vocals.fp16.onnx':19,'accompaniment.fp16.onnx':19,'Kim_Vocal_2.onnx':67,'beat_this_small0.onnx':10,'mel-filterbank.bin':1,'htdemucs_embedded.onnx':181,
+  'wav2vec:model_quantized':95,'wav2vec:model_fp16':189,'wav2vec:model':378,'spk:model_quantized':7,
+  'base:encoder_model_quantized':23,'base:decoder_model_merged_quantized':54,'base:encoder_model_fp16':41,'base:encoder_model':83,'base:decoder_model_merged_q4f16':69,'base:decoder_model_merged_q4':124,
+  'small:encoder_model_quantized':92,'small:decoder_model_merged_quantized':157,'small:encoder_model_fp16':177,'small:encoder_model':353,'small:decoder_model_merged_q4f16':146,'small:decoder_model_merged_q4':233,
+  'turbo:encoder_model_q4f16':370,'turbo:decoder_model_merged_q4f16':194,'turbo:encoder_model_q4':425,'turbo:decoder_model_merged_q4':334};
+async function modelPlan(){
+  let gpu=null;if(look.gpu!==false&&navigator.gpu){try{const a=await navigator.gpu.requestAdapter();if(a)gpu={f16:a.features.has('shader-f16')}}catch(e){}}
+  const T='transformers-cache',M='km-models',cfg=['config.json','generation_config.json','preprocessor_config.json','tokenizer.json','tokenizer_config.json'];
+  const tf=(id,short,names,conf)=>(conf||cfg).map(f=>({c:T,p:id+'/resolve/main/'+f,mb:0})).concat(names.map(n=>({c:T,p:id+'/resolve/main/onnx/'+n+'.onnx',mb:MODEL_MB[short+':'+n]||0})));
+  const mf=(p)=>({c:M,p,mb:MODEL_MB[p.split('/').pop()]||0});
+  // the speech model runs on the graphics card in the same formats asr.js picks
+  const wh=(id,short)=>gpu?tf(id,short,[gpu.f16?'encoder_model_fp16':'encoder_model',gpu.f16?'decoder_model_merged_q4f16':'decoder_model_merged_q4']):tf(id,short,['encoder_model_quantized','decoder_model_merged_quantized']);
+  const items=[
+    {k:'sep',name:'Vocal removal',why:'karaoke',files:[mf('csukuangfj/sherpa-onnx-spleeter-2stems-fp16/resolve/main/vocals.fp16.onnx'),mf('csukuangfj/sherpa-onnx-spleeter-2stems-fp16/resolve/main/accompaniment.fp16.onnx')].concat(gpu?[mf('Acapellas/Kim_Vocal_2.onnx/resolve/main/Kim_Vocal_2.onnx')]:[]),on:true},
+    {k:'ctc',name:'Word timing',why:'times every word for karaoke',files:tf('Xenova/wav2vec2-base-960h','wav2vec',[gpu?(gpu.f16?'model_fp16':'model'):'model_quantized'],['config.json','preprocessor_config.json']),on:true},
+    {k:'asr',name:'Speech recognition',why:'Auto-sync and the lyrics check',files:wh('onnx-community/whisper-base_timestamped','base').concat(wh('onnx-community/whisper-small_timestamped','small')),on:true},
+    {k:'beat',name:'Beat finder',why:'backgrounds that move with the beat',files:[mf('jenila-ai/beat-this-small0-onnx/resolve/main/beat_this_small0.onnx'),mf('musetric/beat-this-onnx/resolve/main/mel-filterbank.bin')],on:true},
+    {k:'spk',name:'Duet voices',why:'telling two singers apart',files:tf('onnx-community/wespeaker-voxceleb-resnet34-LM','spk',['model_quantized'],['config.json','preprocessor_config.json']),on:true}];
+  if(gpu)items.push({k:'turbo',name:'Writing lyrics from the song',why:'the large speech model, graphics card only',files:tf('onnx-community/whisper-large-v3-turbo_timestamped','turbo',[gpu.f16?'encoder_model_q4f16':'encoder_model_q4',gpu.f16?'decoder_model_merged_q4f16':'decoder_model_merged_q4']),on:false},
+    {k:'dm',name:'Instrument split',why:'drums, bass and the rest',files:[mf('timcsy/demucs-web-onnx/resolve/main/htdemucs_embedded.onnx')],on:false});
+  const base=window.KM_HF||'https://huggingface.co/';
+  items.forEach(it=>{it.files.forEach(f=>f.url=base+f.p);it.mb=it.files.reduce((a,f)=>a+f.mb,0)});
+  return {gpu,items};
+}
+async function cachedAlready(f){try{return !!(await (await caches.open(f.c)).match(f.url))}catch(e){return false}}
+let setupBusy=false;
+async function openSetup(first){
+  const box=$('#setup');if(!box||!ONLINE||typeof caches==='undefined')return;
+  const plan=await modelPlan();box.hidden=false;
+  for(const it of plan.items){it.have=(await Promise.all(it.files.map(cachedAlready))).every(Boolean)}
+  const list=$('#setupList');
+  list.innerHTML=plan.items.map((it,i)=>`<label class="c"><input type="checkbox" data-i="${i}" ${it.have||it.on?'checked':''} ${it.have?'disabled':''}><span><b>${esc(it.name)}</b> <span class="small">${esc(it.why)} · ${it.have?'already here':'about '+it.mb+' MB'}</span></span></label>`).join('');
+  const total=()=>plan.items.filter((it,i)=>!it.have&&list.querySelector(`input[data-i="${i}"]`).checked).reduce((a,it)=>a+it.mb,0);
+  const showTotal=()=>{const t=total();$('#setupTotal').textContent=t?`To download: about ${t>=1000?(t/1000).toFixed(1)+' GB':t+' MB'}${plan.gpu?' (versions for your graphics card)':''}.`:'Everything you picked is already here.';$('#setupGo').disabled=!t};
+  list.onchange=showTotal;showTotal();$('#setupFirst').hidden=!first;$('#setupMsg').textContent='';$('#setupBar').style.width='0%';
+  $('#setupLater').onclick=()=>{box.hidden=true;try{localStorage.setItem('km_setup','1')}catch(e){}};
+  $('#setupGo').onclick=async()=>{
+    if(setupBusy)return;setupBusy=true;$('#setupGo').disabled=true;list.querySelectorAll('input').forEach(c=>c.disabled=true);
+    try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){} // ask the browser not to clear them when space runs low
+    const todo=plan.items.filter((it,i)=>!it.have&&list.querySelector(`input[data-i="${i}"]`).checked);
+    const totalB=todo.reduce((a,it)=>a+it.mb,0)*1e6||1;let got=0,failed=[];
+    for(const it of todo){
+      for(const f of it.files){
+        if(await cachedAlready(f)){got+=f.mb*1e6;continue}
+        $('#setupMsg').textContent=`Downloading: ${it.name}…`;
+        try{
+          const r=await fetch(f.url);if(!r.ok)throw new Error(r.status);
+          const rd=r.body.getReader(),parts=[];let n=0;
+          for(;;){const x=await rd.read();if(x.done)break;parts.push(x.value);n+=x.value.length;
+            $('#setupBar').style.width=Math.min(100,Math.round((got+Math.min(n,f.mb*1e6||n))/totalB*100))+'%';
+            $('#setupMsg').textContent=`Downloading: ${it.name}… ${Math.round((got+n)/1e6)} of ${Math.round(totalB/1e6)} MB`}
+          await (await caches.open(f.c)).put(f.url,new Response(new Blob(parts),{headers:{'content-length':String(n),'content-type':r.headers.get('content-type')||'application/octet-stream'}}));
+          got+=f.mb?f.mb*1e6:0;
+        }catch(e){failed.push(it.name);break}
+      }
+    }
+    setupBusy=false;$('#setupBar').style.width='100%';
+    try{localStorage.setItem('km_setup','1')}catch(e){}
+    $('#setupMsg').textContent=failed.length?`Done, except: ${[...new Set(failed)].join(', ')} (no connection?). Those download when first used.`:'All set: everything is saved on this device, and works without internet from now on (song search and lyrics still need it).';
+    $('#setupGo').hidden=true;$('#setupLater').textContent='Close';
+  };
+}
+if(ONLINE&&typeof caches!=='undefined'&&/^https?:$/.test(location.protocol)){
+  $('#setupOpen')&&$('#setupOpen').addEventListener('click',()=>openSetup(false));
+  let seen=null;try{seen=localStorage.getItem('km_setup')}catch(e){}
+  if(!seen&&!inPreview())setTimeout(()=>openSetup(true),600);
+}
 // installing the online edition when it's on a website (needs manifest.webmanifest and sw.js next to the page)
 if(ONLINE&&/^https?:$/.test(location.protocol)&&!inPreview()&&document.querySelector('link[rel=manifest]')){
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

@@ -372,12 +372,17 @@ if (typeof module !== 'undefined') module.exports = { pitchTrack: pitchTrack, be
 
 if (typeof self !== 'undefined' && typeof importScripts === 'function') {
   var sessions = null;
+  // models are kept in the browser's storage, so they download once (and can be fetched ahead of time)
+  async function modelCache() { try { return typeof caches !== 'undefined' ? await caches.open('km-models') : null; } catch (e) { return null; } }
   async function fetchWithProgress(url, onBytes) {
+    var C = /^https?:/.test(url) ? await modelCache() : null;
+    if (C) { try { var hit = await C.match(url); if (hit) { var b = new Uint8Array(await hit.arrayBuffer()); onBytes(b.length); return b; } } catch (e) {} }
     var r = await fetch(url);
     if (!r.ok) throw new Error('Could not load ' + url + ' (' + r.status + ')');
     var reader = r.body.getReader(), parts = [], got = 0;
     for (;;) { var s = await reader.read(); if (s.done) break; parts.push(s.value); got += s.value.length; onBytes(s.value.length); }
     var all = new Uint8Array(got), p = 0; parts.forEach(function (u) { all.set(u, p); p += u.length; });
+    if (C) C.put(url, new Response(all.slice(0), { headers: { 'content-length': String(got) } })).catch(function () {});
     return all;
   }
   async function init(base, pack) {

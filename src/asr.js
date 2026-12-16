@@ -21,6 +21,8 @@ async function gpuInfo() {
   catch (e) { gpuChecked = null; }
   return gpuChecked;
 }
+// errors that mean the graphics card is gone or unusable (it can vanish mid-session, e.g. after a driver reset)
+const GPU_ERR = /webgpu|gpu adapter|no available backend|device (was )?lost/i;
 const filesBy = {};
 const post = (m, tr) => self.postMessage(m, tr || []);
 
@@ -262,16 +264,16 @@ self.onmessage = async (e) => {
       await initCtc(d.base);
       let r;
       try { r = await ctcEmissions(d.audio); }
-      catch (e) { if (ctcDevice !== 'gpu') throw e; // the graphics card failed: run it again on the processor
-        gpuBroken = true; try { await ctcModel.dispose(); } catch (_) {} ctcModel = null; post({ type: 'stage', text: 'The graphics card could not run the word aligner, so it runs on the processor (slower)…' });
+      catch (e) { if (ctcDevice !== 'gpu' && !GPU_ERR.test(String(e && e.message || e))) throw e; // the graphics card failed: run it again on the processor
+        gpuBroken = true; self.KM_NOGPU = true; try { await ctcModel.dispose(); } catch (_) {} ctcModel = null; post({ type: 'stage', text: 'The graphics card could not run the word aligner, so it runs on the processor (slower)…' });
         await initCtc(d.base); r = await ctcEmissions(d.audio); }
       post({ type: 'ctc', E: r.E, T: r.T, V: r.V, vocab: CTC_VOCAB, device: ctcDevice }, [r.E.buffer]); return;
     }
     const run = async () => { await init(d.base, d.model); return d.type === 'force' ? { type: 'forced', results: await force(d.audio, d.language, d.groups) } : { type: 'done', words: await transcribe(d.audio, d.language, d.win) }; };
     let res;
     try { res = await run(); }
-    catch (e) { if (device !== 'gpu') throw e;
-      gpuBroken = true; try { await asr.dispose(); } catch (_) {} asr = null; post({ type: 'stage', text: 'The graphics card could not run the speech model, so it runs on the processor (slower)…' });
+    catch (e) { if (device !== 'gpu' && !GPU_ERR.test(String(e && e.message || e))) throw e;
+      gpuBroken = true; self.KM_NOGPU = true; try { await asr.dispose(); } catch (_) {} asr = null; post({ type: 'stage', text: 'The graphics card could not run the speech model, so it runs on the processor (slower)…' });
       res = await run(); }
     post(res);
   } catch (err) {

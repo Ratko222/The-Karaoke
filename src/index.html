@@ -110,6 +110,11 @@ html.km-online .onl{display:inline}html.km-online div.onl{display:block}.onlb{di
 @media(max-width:600px){.li{grid-template-columns:26px 78px minmax(0,1fr)}.li .nud{grid-column:2/4}.opts{grid-template-columns:minmax(0,1fr)}}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px max(3vw,16px) 0;max-width:1400px;margin:0 auto}
 .top h1{font-size:clamp(26px,3vw,34px);margin:0;flex:1 1 auto}
+.setup{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(8,4,20,.72);padding:16px}
+.setup[hidden]{display:none}
+.setupCard{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;max-width:520px;width:100%;padding:22px;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.setupCard h2{margin:0 0 6px}.setupList{display:grid;gap:10px;margin:14px 0}.setupList label{align-items:flex-start}.setupList input{width:20px;height:20px;flex:none;accent-color:var(--pink)}
+.setupCard .row button{min-width:110px}
 .net{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 10px 4px 8px;border-radius:999px;background:color-mix(in srgb,var(--ink,#fff) 8%,transparent);white-space:nowrap;margin-left:auto}
 .net i{width:9px;height:9px;border-radius:50%;background:#2fe39a;box-shadow:0 0 8px #2fe39a}
 .net.off i{background:#ff5d5d;box-shadow:0 0 8px #ff5d5d}.net.off b{opacity:.85}
@@ -269,7 +274,8 @@ details.more>*+*{margin-top:8px}
       </div>
       <details class="more">
         <summary>Settings</summary>
-        <label class="c" style="align-items:flex-start;margin:0 0 10px"><input type="checkbox" id="checkLyrAuto" checked style="width:22px;height:22px;flex:none;accent-color:var(--pink)"><span>After timing, check the lyrics against the singing and mark lines that aren't heard (takes a few minutes, in the background)</span></label>
+        <div class="onl" style="margin:0 0 10px"><button id="setupOpen">Download models for offline use…</button></div>
+<label class="c" style="align-items:flex-start;margin:0 0 10px"><input type="checkbox" id="checkLyrAuto" checked style="width:22px;height:22px;flex:none;accent-color:var(--pink)"><span>After timing, check the lyrics against the singing and mark lines that aren't heard (takes a few minutes, in the background)</span></label>
 <label class="c" style="align-items:flex-start;margin:10px 0"><input type="checkbox" id="accurate" style="width:22px;height:22px;margin-top:2px;accent-color:var(--pink)"><span><b>Accurate mode</b><br><span class="small">A bigger speech model: closer timing, but a 160 MB larger first download and about three times slower.</span></span></label>
         <label class="c" style="align-items:flex-start;margin:0 0 10px"><input type="checkbox" id="useGpu" checked style="width:22px;height:22px;margin-top:2px;accent-color:var(--pink)"><span><b>Use the graphics card</b><br><span class="small">Much faster on most computers. Turn it off if timing or writing lyrics fails or freezes.</span></span></label>
         <label class="lab">Language of the lyrics
@@ -391,5 +397,16 @@ details.more>*+*{margin-top:8px}
 <video id="bgv" muted loop playsinline hidden></video>
 <script src="align.js"></script>
 <script src="app.js"></script>
+<div id="setup" class="setup" hidden role="dialog" aria-modal="true" aria-labelledby="setupH">
+  <div class="setupCard">
+    <h2 id="setupH">Get everything ready</h2>
+    <p id="setupFirst" class="small">Welcome! The app does its work on this device with a few models. Download them now, and nothing has to download in the middle of making a video: it then also works without internet.</p>
+    <div id="setupList" class="setupList"></div>
+    <p id="setupTotal" class="small"></p>
+    <div class="bar"><i id="setupBar"></i></div>
+    <p id="setupMsg" class="small" aria-live="polite"></p>
+    <div class="row" style="justify-content:flex-end"><button id="setupLater">Later</button><button id="setupGo" class="go">Download</button></div>
+  </div>
+</div>
 </body>
 </html>
