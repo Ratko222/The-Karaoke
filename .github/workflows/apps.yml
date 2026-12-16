@@ -30,7 +30,8 @@ jobs:
         run: |
           set -o pipefail
           if [ -n "$KEYSTORE_B64" ]; then
-            printf '%s' "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/release.jks" 2>/dev/null || { echo "::error::ANDROID_KEYSTORE isn't valid: paste the whole contents of ANDROID_KEYSTORE.txt (it starts with MII)."; exit 1; }
+            printf '%s' "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/release.jks" 2>/dev/null || { v="$(printf '%s' "$KEYSTORE_B64" | tr -d ' \r\n')"; bad=$(printf '%s' "$v" | tr -d 'A-Za-z0-9+/=' | wc -c); case "$v" in MII*) st=yes;; *) st=no;; esac
+              echo "::error::ANDROID_KEYSTORE isn't valid: it has ${#v} characters (the file has 3492), starts with MII: $st, characters that don't belong: $bad. Paste the whole contents of ANDROID_KEYSTORE.txt."; exit 1; }
             KEYSTORE_PASSWORD="$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '\r\n')"; export KEYSTORE_PASSWORD KEY_PASSWORD="$KEYSTORE_PASSWORD"
             keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass "$KEYSTORE_PASSWORD" -alias karaoke >/dev/null 2>&1 || { echo "::error::The key and its password don't match (size $(wc -c < "$RUNNER_TEMP/release.jks") bytes). Check that ANDROID_KEYSTORE_PASSWORD is exactly the contents of ANDROID_KEYSTORE_PASSWORD.txt."; exit 1; }
             SIGNED=1
