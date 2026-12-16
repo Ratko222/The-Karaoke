@@ -12,8 +12,8 @@ android {
         applicationId 'io.github.ratko222.karaokemaker'
         minSdk 21
         targetSdk 34
-        versionCode (System.getenv('VERSION_CODE') ?: '1').toInteger()
-        versionName System.getenv('VERSION_NAME') ?: '1.0.0'
+        versionCode = Integer.parseInt(System.getenv('VERSION_CODE') ?: '1')
+        versionName = System.getenv('VERSION_NAME') ?: '1.0.0'
         manifestPlaceholders = [hostName: host, defaultUrl: startUrl, launcherName: 'Karaoke Maker']
         resValue 'string', 'asset_statements', """[{ "relation": ["delegate_permission/common.handle_all_urls"], "target": { "namespace": "web", "site": "https://${host}" } }]"""
     }
