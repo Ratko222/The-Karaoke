@@ -15,7 +15,7 @@ pre = "self.KM_ONLINE=true;" + ("self.KM_HF='http://127.0.0.1:8769/';" if test e
 boot = """<script>
 window.KM_ONLINE=true;
 (function(){var mk=function(id){return URL.createObjectURL(new Blob([document.getElementById(id).textContent],{type:'text/javascript'}))};
-window.KM_SEP_URL=mk('w-sep');window.KM_ASR_URL=mk('w-asr');\nvar pv=document.getElementById('pac64');if(pv){var bin=atob(pv.textContent.trim()),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);window.KM_PACIFICA=URL.createObjectURL(new Blob([u],{type:'video/mp4'}))}})();
+window.KM_SEP_URL=mk('w-sep');window.KM_ASR_URL=mk('w-asr');\nwindow.KM_PACIFICA_GET=function(){var pv=document.getElementById('pac64');if(!pv)return null;var bin=atob(pv.textContent.trim()),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);pv.remove();return window.KM_PACIFICA=URL.createObjectURL(new Blob([u],{type:'video/mp4'}))};})();
 </script>"""
 import base64 as _b64
 pac = '<script type="text/plain" id="pac64">'+_b64.b64encode(open(src+'pacifica.mp4','rb').read()).decode()+'</script>\n' # the Pacifica background, inside the file
